@@ -56,7 +56,7 @@ const goToDetail = (id: number) => {
   router.push({ name: 'noticeDetail', params: { noticeId: id } });
 };
 
-const goToEdit = (id: number) => {
+const goToEdit = (id: number | string) => {
   router.push({ name: 'noticeEdit', params: { noticeId: id } });
 };
 
@@ -64,7 +64,7 @@ const goToList = () => {
   router.push({ name: 'notice' });
 };
 
-const deleteNotice = async (id: number) => {
+const deleteNotice = async (id: number | string) => {
   if (confirm('정말로 이 새소식을 삭제하시겠습니까?')) {
     axiosRequest.delete('/notice/' + id, {
     })
@@ -83,7 +83,8 @@ const deleteNotice = async (id: number) => {
   }
 };
 
-const formatDate = (dateString: string) => {
+const formatDate = (dateString?: string) => {
+  if (!dateString) return '';
   const date = new Date(dateString);
   return date.toLocaleDateString('ko-KR', {
     year: 'numeric',
@@ -145,12 +146,12 @@ watch(() => authStore.isLoggedIn, async () => {
         목록으로
       </router-link>
 
-      <div v-if="isAdmin()" class="post-actions" id="adminActions">
-        <button class="btn btn-outline" id="btnEditNotice" @click="goToEdit(noticeDetail?.noticeId)">
+      <div v-if="isAdmin() && noticeDetail" class="post-actions" id="adminActions">
+        <button class="btn btn-outline" id="btnEditNotice" @click="goToEdit(noticeDetail.noticeId)">
           <i class="fas fa-edit"></i>
           수정
         </button>
-        <button class="btn btn-danger" id="btnDeleteNotice" @click="deleteNotice(noticeDetail?.noticeId)">
+        <button class="btn btn-danger" id="btnDeleteNotice" @click="deleteNotice(noticeDetail.noticeId)">
           <i class="fas fa-trash"></i>
           삭제
         </button>

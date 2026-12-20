@@ -12,20 +12,20 @@ import apiClient from '@/stores/jwtStore.ts'
 // 이벤트로 알려야 한다 (App.vue: @closeJoinPop / @switchToLogin)
 const emit = defineEmits(['closeJoinPop', 'switchToLogin']);
 
-interface Member {
-  id: number
+// 회원가입 폼 입력값 (id, joinDt 는 서버가 채운다)
+interface RegisterForm {
   email: string
   name: string
   nickName: string
   memType: string
-  joinDt: string
   phoneNo: string
   addr: string
   addrDtl: string
+  password: string
+  confirmPassword: string
 }
 
-const regMember = ref<Member | null>(null)
-regMember.value = {
+const regMember = ref<RegisterForm>({
   email: 'ihm2119@naver.com',
   name: '테스트',
   nickName: '룩엣더',
@@ -35,7 +35,7 @@ regMember.value = {
   addrDtl: '성신여대입구역 1번출구',
   password: '$gnsanr1234',
   confirmPassword: '$gnsanr1234'
-}
+})
 // 인증 관련 함수
 // 로그인 모달로 전환. LoginModal 은 이 시점에 마운트되어 있지 않으므로
 // getElementById 로는 찾을 수 없다 (기존 구현이 TypeError 나던 이유).
@@ -47,10 +47,10 @@ function closeModal() {
   emit('closeJoinPop')
 }
 
-function togglePassword(inputId) {
-  const input = document.getElementById(inputId)
-  const button = input.nextElementSibling
-  const icon = button.querySelector("i")
+function togglePassword(inputId: string) {
+  const input = document.getElementById(inputId) as HTMLInputElement | null
+  const icon = input?.nextElementSibling?.querySelector("i")
+  if (!input || !icon) return
 
   if (input.type === "password") {
     input.type = "text"
@@ -62,13 +62,13 @@ function togglePassword(inputId) {
 }
 
 // 소셜 로그인은 아직 백엔드 OAuth2 연동이 없다 (LoginModal 과 동일한 미구현 상태)
-const socialLogin = (provider) => {
+const socialLogin = (provider: string) => {
   alert(`${provider}로 로그인 시도`);
 };
 
-function showError(modalId, message) {
-  const modal = document.getElementById(modalId)
-  const errorElement = modal.querySelector(".error-message")
+function showError(modalId: string, message: string) {
+  const errorElement = document.getElementById(modalId)?.querySelector(".error-message")
+  if (!errorElement) return
   errorElement.textContent = message
   errorElement.classList.add("show")
 }
@@ -121,8 +121,6 @@ async function handleRegister() {
     phoneNo: regMember.value.phoneNo || '',       // 전화번호는 선택 사항으로 처리
     addr: regMember.value.addr || '',             // 주소는 선택 사항으로 처리
     addrDtl: regMember.value.addrDtl || '',       // 상세 주소는 선택 사항으로 처리
-    password: regMember.value.password,
-    confirmPassword: regMember.value.confirmPassword
 
   })
   .then(response => {
