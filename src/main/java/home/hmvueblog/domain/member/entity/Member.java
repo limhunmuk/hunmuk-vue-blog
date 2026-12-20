@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.Builder;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.Comment;
 import org.springframework.security.core.GrantedAuthority;
@@ -49,6 +50,12 @@ public class Member extends BaseEntity implements UserDetails {
     @Comment("회원구분")
     private String memType;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", length = 20, nullable = false)
+    @Comment("권한 (USER, ADMIN)")
+    @Builder.Default
+    private Role role = Role.USER;
+
     @Column(name = "join_dt")
     private LocalDate joinDt;
 
@@ -69,6 +76,7 @@ public class Member extends BaseEntity implements UserDetails {
         this.name = name;
         this.nickName = nickName;
         this.memType = memberType;
+        this.role = Role.USER;
         this.joinDt = joinDateTime;
         this.phoneNo = phoneNumber;
         this.addr = address;
@@ -89,9 +97,23 @@ public class Member extends BaseEntity implements UserDetails {
         this.modIp = modIp;
     }
 
+    /** 내 정보 수정 (수정자/수정일시는 JPA Auditing, 수정 IP 는 @PreUpdate 가 채움) */
+    public void updateProfile(String nickName, String phoneNo, String addr, String addrDtl) {
+        this.nickName = nickName;
+        this.phoneNo = phoneNo;
+        this.addr = addr;
+        this.addrDtl = addrDtl;
+    }
+
+    /** 비밀번호 변경 (암호화된 값을 받음) */
+    public void changePassword(String encodedPassword) {
+        this.password = encodedPassword;
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return AuthorityUtils.createAuthorityList("ROLE_USER");
+        Role memberRole = this.role != null ? this.role : Role.USER;
+        return AuthorityUtils.createAuthorityList(memberRole.getAuthority());
     }
 
     @Override

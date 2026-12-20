@@ -69,6 +69,7 @@ public class MemberRepositoryImpl implements MemberRepositoryCustom {
                         member.name,
                         member.nickName,
                         member.memType,
+                        member.role,
                         member.joinDt,
                         member.phoneNo,
                         member.addr,

@@ -1,6 +1,7 @@
 package home.hmvueblog.domain.member.dto;
 
 import home.hmvueblog.domain.member.entity.Member;
+import home.hmvueblog.domain.member.entity.Role;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -14,6 +15,7 @@ public class MemberDetailDto {
     private String name;
     private String nickName;
     private String memType;
+    private Role role;
     private LocalDate joinDt;
     private String phoneNo;
     private String addr;
@@ -28,6 +30,7 @@ public class MemberDetailDto {
         dto.setName(member.getName());
         dto.setNickName(member.getNickName());
         dto.setMemType(member.getMemType());
+        dto.setRole(member.getRole());
         dto.setJoinDt(member.getJoinDt() != null ? member.getJoinDt() : null);
         dto.setPhoneNo(member.getPhoneNo());
         dto.setAddr(member.getAddr());

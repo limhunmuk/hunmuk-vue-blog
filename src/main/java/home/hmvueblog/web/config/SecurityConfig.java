@@ -55,8 +55,20 @@ public class SecurityConfig {
                                 //auth.requestMatchers("/api/login").permitAll()
                                 //.requestMatchers("/api/signup").authenticated()
                                 //auth.anyRequest().permitAll() // 모든 요청에 대해 인증을 요구하지 않음
+                                .requestMatchers("**.html").permitAll()
+                                .requestMatchers("/error").permitAll() // 서버 오류(500 등)가 403 으로 가려지지 않도록 에러 응답 경로 허용
                                 .requestMatchers("/", "/api/login", "/api/signup").permitAll() // 로그인 요청은 인증 필요 없음
+                                .requestMatchers(HttpMethod.POST, "/api/auth/password-reset/**").permitAll() // 비밀번호 찾기 (비로그인)
+                                .requestMatchers(HttpMethod.POST, "/api/auth/refresh").permitAll() // 토큰 재발급 (액세스 토큰 만료 상태로 호출되므로 인증 없이 허용)
                                 .requestMatchers((HttpMethod.GET), "/api/post/**", "/api/notice/**").permitAll() // 게시글 조회는 인증 필요 없음
+                                .requestMatchers(HttpMethod.GET, "/api/weather", "/api/portfolio").permitAll() // 메인 홈 날씨 위젯, 포트폴리오 (비로그인 허용)
+                                .requestMatchers("/api/chat/**").permitAll() // AI 챗봇, 문의하기 (비로그인 허용, 횟수 제한은 서비스에서)
+                                .requestMatchers(HttpMethod.POST, "/api/notice/*/like").authenticated() // 공지 좋아요는 로그인한 누구나 (아래 관리자 규칙보다 먼저 와야 함)
+                                .requestMatchers(HttpMethod.POST, "/api/notice", "/api/notice/**").hasRole("ADMIN") // 공지 작성은 관리자만
+                                .requestMatchers(HttpMethod.PUT, "/api/notice", "/api/notice/**").hasRole("ADMIN") // 공지 수정은 관리자만
+                                .requestMatchers(HttpMethod.DELETE, "/api/notice", "/api/notice/**").hasRole("ADMIN") // 공지 삭제는 관리자만
+                                // 회원 목록/상세/수정(ID 지정) API 는 관리자 전용. 본인 정보는 /api/me 사용
+                                .requestMatchers("/api/member", "/api/member/**").hasRole("ADMIN")
                                 //.requestMatchers((HttpMethod.POST), "/api/post/**", "/api/notice/**").authenticated() // 게시글 작성은 인증 필요
                                 //.requestMatchers((HttpMethod.PUT), "/api/post/**", "/api/notice/**").authenticated() // 게시글 수정은 인증 필요
                                 //.requestMatchers((HttpMethod.DELETE), "/api/post/**", "/api/notice/**").authenticated() // 게시글 삭제는 인증 필요

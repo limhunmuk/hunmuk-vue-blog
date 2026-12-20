@@ -1,10 +1,16 @@
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import axiosRequest from "@/stores/jwtStore.ts";
+import { ref, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+// jwtStore 의 인스턴스를 그대로 사용해야 Authorization 헤더 인터셉터가 적용됨
+import apiClient from "@/stores/jwtStore.ts";
+import ListSearchBar, { type ListSearchParams } from '@/components/ListSearchBar.vue';
+import ListPagination from '@/components/ListPagination.vue';
+import BoardTable, { type BoardRow } from '@/components/BoardTable.vue';
+import { apiParamsFromQuery, emptyPage, parsePage, searchFromQuery, PAGE_SIZE, type PageResult } from '@/utils/pagination.ts';
 
 const router = useRouter()
+const route = useRoute()
 
 interface Post {
   postId: number
@@ -12,34 +18,46 @@ interface Post {
   content: string
   authorName: string
   createdAt: string
-  views?: number
+  viewCnt?: number
   likes?: number
   type: string
   commentCnt?: number
+  writerEmail?: string
+  regDt?: string
+  nickName?: string
 }
 
 
-const posts = ref<Post[]>([])
+const pageData = ref<PageResult<Post>>(emptyPage<Post>())
+const posts = computed(() => pageData.value.content)
 
-const apiClient = axiosRequest.create({
-  baseURL: '/api',
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
+// 게시판 테이블용 데이터 (번호 / 제목 [댓글수] / 등록자 / 등록일)
+const boardRows = computed<BoardRow[]>(() => posts.value.map((p) => ({
+  id: p.postId,
+  title: p.title,
+  writer: p.nickName || p.writerEmail,
+  regDt: p.regDt,
+  commentCnt: p.commentCnt,
+})))
+const loading = ref(false)
 
 
 const getPosts = () => {
 
+  loading.value = true
   apiClient.get('/post', {
+    params: apiParamsFromQuery(route.query) // { title, writer, startDate, endDate, page(0부터), size }
   })
     .then((response) => {
-    posts.value = response.data
-    console.log('게시물 목록:', posts.value)
+    // 결과가 없으면 서버가 204(body 없음)로 응답 → parsePage 가 빈 페이지로 처리
+    pageData.value = parsePage<Post>(response.data)
   })
   .catch(error => {
     console.error('Error fetching posts:', error)
-    alert('게시물 목록을 불러오는 데 실패했습니다.')
+    alert('질문 목록을 불러오는 데 실패했습니다.')
+  })
+  .finally(() => {
+    loading.value = false
   })
 }
 
@@ -47,67 +65,67 @@ const goToDetail = (postId: number) => {
   router.push({ name: 'postDetail', params: { postId } })
 }
 
-const formatDate = (dateStr: string) => {
-  const date = new Date(dateStr)
-  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
-}
 
-onMounted(() => {
-  getPosts()
-})
+// ---------- 검색 / 페이지 (URL 쿼리가 기준) ----------
+// 검색 조건과 페이지 번호를 URL(?page=2&title=..)에 담아두므로
+// 새로고침, 뒤로가기, 링크 공유 시에도 같은 목록이 보임
+const searchInitial = computed(() => searchFromQuery(route.query));
+const isSearching = () => Object.keys(searchInitial.value).length > 0;
+
+const onSearch = (params: ListSearchParams) => {
+  const query = { ...params }; // 새 검색은 항상 1페이지부터 (page 생략 = 1페이지)
+  if (JSON.stringify(query) === JSON.stringify(route.query)) {
+    getPosts(); // URL 이 같으면 watch 가 동작하지 않으므로 직접 다시 조회
+  } else {
+    router.push({ query });
+  }
+};
+
+const onPageChange = (page: number) => {
+  router.push({ query: { ...route.query, page: String(page + 1) } });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+// URL 쿼리가 바뀔 때마다(검색, 페이지 이동, 뒤로가기) 목록 다시 조회
+// (상세 화면 등 다른 페이지로 이동할 때도 query 가 바뀌므로, 이 목록 화면일 때만 조회)
+const listRouteName = route.name;
+watch(() => route.query, () => {
+  if (route.name === listRouteName) getPosts();
+}, { immediate: true });
 </script>
 
 <template>
   <div class="posts-container">
     <div class="posts-header">
-      <h1>끄적이기</h1>
-      <a href="" class="write-btn btn" id="writeBtn" style="">
+      <h1>묻고답하기</h1>
+      <!-- 비로그인 상태로 누르면 라우터 가드가 알림 후 로그인 창을 띄움 -->
+      <router-link :to="{ name: 'postCreate' }" class="write-btn btn" id="writeBtn">
         <i class="fas fa-pen"></i>
-        글쓰기
-      </a>
+        질문하기
+      </router-link>
     </div>
-    <div id="postsList" class="posts-list">
-      <!-- 게시물이 없을 때 -->
-      <div v-if="posts.length === 0" class="empty-state">
-        <p>아직 작성된 게시물이 없습니다.</p>
-        <router-link to="/write-post" class="btn btn-primary" style="margin-top: 1rem;">
-          첫 게시물 작성하기
-        </router-link>
-      </div>
+    <div class="posts-search">
+      <ListSearchBar :initial="searchInitial" @search="onSearch" />
+    </div>
 
-      <!-- 게시물이 있을 때 -->
-      <article
-          v-for="post in posts.content"
-          :key="post.postId"
-          class="post-item"
-          @click="goToDetail(post.postId)"
-      >
-        <div class="post-item-header">
-          <h2 class="post-item-title">{{ post.title }}</h2>
-          <div class="post-item-meta">
-            <div>{{ post.regId }}</div>
-            <div>{{ formatDate(post.regDt) }}</div>
-          </div>
-        </div>
-        <p class="post-item-content">{{ post.content }}</p>
-        <div class="post-item-stats">
-          <div class="post-stats-left">
-            <div class="stat-item">
-              <i class="fas fa-eye"></i>
-              <span>{{ post.views || 0 }}</span>
-            </div>
-            <div class="stat-item">
-              <i class="fas fa-comment"></i>
-              <span>{{ post.commentCnt || 0 }}</span>
-            </div>
-          </div>
-  <!--        <div class="stat-item">
-            <i class="fas fa-heart"></i>
-            <span>{{ post.likes || 0 }}</span>
-          </div>-->
-        </div>
-      </article>
+    <div class="posts-board">
+      <BoardTable
+          :rows="boardRows"
+          :page="pageData.page"
+          :size="PAGE_SIZE"
+          :total-elements="pageData.totalElements"
+          :loading="loading"
+          :empty-text="isSearching() ? '검색 결과가 없습니다.' : '아직 등록된 질문이 없습니다.'"
+          @select="goToDetail"
+      />
     </div>
+
+    <ListPagination
+        :page="pageData.page"
+        :total-pages="pageData.totalPages"
+        :total-elements="pageData.totalElements"
+        @change="onPageChange"
+    />
   </div>
 </template>
 
@@ -132,82 +150,12 @@ onMounted(() => {
   color: white;
 }
 
-.posts-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+.posts-search {
   padding: 0 0.5rem;
 }
 
-.post-item {
-  background-color: #1f2937;
-  border-radius: 0.5rem;
-  padding: 1.5rem;
-  transition: background-color 0.2s;
-  cursor: pointer;
-}
-
-.post-item:hover {
-  background-color: #111827;
-}
-
-.post-item-header {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
-}
-
-.post-item-title {
-  font-size: 1.25rem;
-  font-weight: 500;
-  color: white;
-  text-decoration: none;
-  transition: color 0.2s;
-}
-
-.post-item-title:hover {
-  color: #60a5fa;
-}
-
-.post-item-meta {
-  text-align: right;
-  font-size: 0.875rem;
-  color: #9ca3af;
-}
-
-.post-item-content {
-  color: #d1d5db;
-  margin-bottom: 0.75rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.post-item-stats {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.875rem;
-  color: #6b7280;
-}
-
-.post-stats-left {
-  display: flex;
-  gap: 1rem;
-}
-
-.stat-item {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.empty-state {
-  text-align: center;
-  padding: 3rem;
-  color: #9ca3af;
+.posts-board {
+  padding: 0 0.5rem;
 }
 
 .write-btn {

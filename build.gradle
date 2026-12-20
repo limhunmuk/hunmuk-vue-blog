@@ -29,6 +29,12 @@ dependencies {
 
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-mail' // 비밀번호 재설정 메일
+
+    // AI 챗봇 (Spring AI: 개발은 Ollama 로컬 LLM, 배포는 Claude - AI_PROVIDER 로 선택). Spring AI 1.1.x 는 Spring Boot 3.5 기준 (2.x 는 Boot 4 전용)
+    implementation platform('org.springframework.ai:spring-ai-bom:1.1.8')
+    implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
+    implementation 'org.springframework.ai:spring-ai-starter-model-anthropic' // 배포용 Claude (AI_PROVIDER=anthropic)
 
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.security:spring-security-test'

@@ -49,13 +49,13 @@ public class Notice extends BaseEntity {
     @Convert(converter = YNCode.ConverterImpl.class)
     private YNCode importantYn;
 
-    public void updateNotice(String title, String content, StatusCode statusCd, Long uploadFileId) {
+    public void updateNotice(String title, String content, StatusCode statusCd, YNCode importantYn, Long uploadFileId) {
         this.title = title;
         this.content = content;
         this.statusCd = statusCd;
+        this.importantYn = importantYn;
         this.uploadFileId = uploadFileId;
-
-        this.viewCnt = this.viewCnt == null ? 0 : this.viewCnt + 1;
+        // 조회수(viewCnt)는 수정 시 변경하지 않음
     }
 
 }

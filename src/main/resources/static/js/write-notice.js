@@ -1,9 +1,6 @@
 // 공지사항 작성 페이지 전용 스크립트
 
-// Declare required variables
-const requireAdmin = () => true // Placeholder for requireAdmin function
-const currentUser = { id: 1, nickname: "admin" } // Placeholder for currentUser object
-const createPost = (post) => console.log("Post created:", post) // Placeholder for createPost function
+// requireAdmin, currentUser, createPost 는 script.js 제공
 
 document.addEventListener("DOMContentLoaded", () => {
     if (!requireAdmin()) return

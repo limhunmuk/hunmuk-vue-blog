@@ -1,26 +1,12 @@
 // 프로필 페이지 전용 스크립트
 
-// Declare variables before using them
-const requireAuth = () => true // Placeholder for requireAuth function
-const currentUser = {
-    id: 1,
-    nickname: "John Doe",
-    email: "john@example.com",
-    createdAt: "2023-01-01",
-    avatar: "",
-    provider: "email",
-    bio: "",
-} // Placeholder for currentUser object
-const posts = [] // Placeholder for posts array
-const comments = [] // Placeholder for comments array
-const formatDate = (date) => new Date(date).toLocaleDateString() // Placeholder for formatDate function
-const escapeHtml = (text) => text // Placeholder for escapeHtml function
-let updateUserInterface = () => {} // Placeholder for updateUserInterface function
+// requireAuth, currentUser, posts, comments, formatDate, escapeHtml,
+// updateUserInterface, dataReady 는 script.js 제공
 
 document.addEventListener("DOMContentLoaded", () => {
     if (!requireAuth()) return
 
-    loadProfilePage()
+    dataReady.then(loadProfilePage)
 })
 
 function loadProfilePage() {
@@ -110,7 +96,7 @@ function loadRecentActivity() {
             type: "post",
             text: `새 게시물을 작성했습니다: "${post.title}"`,
             date: post.createdAt,
-            link: `post-detail.html?id=${post.id}`,
+            link: `post_detail.html?id=${post.id}`,
         })
     })
 
@@ -122,7 +108,7 @@ function loadRecentActivity() {
                 type: "comment",
                 text: `"${post.title}"에 댓글을 작성했습니다`,
                 date: comment.createdAt,
-                link: `post-detail.html?id=${post.id}`,
+                link: `post_detail.html?id=${post.id}`,
             })
         }
     })
@@ -134,7 +120,7 @@ function loadRecentActivity() {
         activityContainer.innerHTML = `
             <div class="empty-state" style="padding: 2rem; text-align: center;">
                 <p>아직 활동 내역이 없습니다.</p>
-                <p><a href="write-post.html" style="color: #60a5fa;">첫 게시물을 작성해보세요!</a></p>
+                <p><a href="post_write.html" style="color: #60a5fa;">첫 게시물을 작성해보세요!</a></p>
             </div>
         `
         return
@@ -169,7 +155,7 @@ function loadMyPosts() {
         postsContainer.innerHTML = `
             <div class="empty-state" style="padding: 2rem; text-align: center;">
                 <p>아직 작성한 게시물이 없습니다.</p>
-                <p><a href="write-post.html" style="color: #60a5fa;">첫 게시물을 작성해보세요!</a></p>
+                <p><a href="post_write.html" style="color: #60a5fa;">첫 게시물을 작성해보세요!</a></p>
             </div>
         `
         return
@@ -178,7 +164,7 @@ function loadMyPosts() {
     postsContainer.innerHTML = userPosts
         .map((post) => {
             const postComments = comments.filter((comment) => comment.postId === post.id)
-            const detailUrl = post.type === "notice" ? `notice-detail.html?id=${post.id}` : `post-detail.html?id=${post.id}`
+            const detailUrl = post.type === "notice" ? `notice_detail.html?id=${post.id}` : `post_detail.html?id=${post.id}`
 
             return `
             <div class="post-item-small" onclick="location.href='${detailUrl}'">

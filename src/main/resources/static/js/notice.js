@@ -1,14 +1,9 @@
 // 공지사항 목록 페이지 전용 스크립트
 
-// Declare variables before using them
-const notice = [] // Example declaration, replace with actual import or declaration
-const isAdmin = () => false // Example declaration, replace with actual import or declaration
-const escapeHtml = (str) => str // Example declaration, replace with actual import or declaration
-const formatDate = (date) => date // Example declaration, replace with actual import or declaration
-const deletePost = (id) => {} // Example declaration, replace with actual import or declaration
+// posts, isAdmin, escapeHtml, formatDate, deletePost, dataReady 는 script.js 제공
 
 document.addEventListener("DOMContentLoaded", () => {
-    loadNoticePage()
+    dataReady.then(loadNoticePage)
 })
 
 function loadNoticePage() {
@@ -28,7 +23,7 @@ function updateAdminButton() {
 }
 
 function loadNoticesList() {
-    const notices = notice
+    const notices = posts
         .filter((post) => post.type === "notice")
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
 
@@ -49,7 +44,7 @@ function loadNoticesList() {
             (notice) => `
     <article class="notice-item">
       <div class="notice-item-header">
-        <div style="flex: 1;" onclick="location.href='notice-detail.html?id=${notice.id}'">
+        <div style="flex: 1;" onclick="location.href='notice_detail.html?id=${notice.id}'">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
             <h2 class="notice-title">${escapeHtml(notice.title)}</h2>
             <span class="important-badge">중요</span>
@@ -59,7 +54,7 @@ function loadNoticesList() {
                 isAdmin()
                     ? `
           <div class="admin-actions">
-            <button class="admin-action-btn" onclick="location.href='edit-notice.html?id=${notice.id}'" title="수정">
+            <button class="admin-action-btn" onclick="location.href='notice_write.html?id=${notice.id}'" title="수정">
               <i class="fas fa-edit"></i>
             </button>
             <button class="admin-action-btn delete" onclick="deleteNotice('${notice.id}')" title="삭제">
@@ -70,7 +65,7 @@ function loadNoticesList() {
                     : ""
             }
       </div>
-      <div onclick="location.href='notice-detail.html?id=${notice.id}'">
+      <div onclick="location.href='notice_detail.html?id=${notice.id}'">
         <p class="notice-date">${formatDate(notice.createdAt)}</p>
         <p class="notice-content">${escapeHtml(notice.content)}</p>
         <div class="notice-stats">

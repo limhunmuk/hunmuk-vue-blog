@@ -7,12 +7,12 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.ArrayList;
 
 public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
@@ -38,8 +38,11 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
                 if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                     if (jwtTokenUtil.validateToken(jwtToken)) {
+                        // 토큰의 role(USER/ADMIN)에 ROLE_ 접두사를 붙여 권한으로 등록 → hasRole("ADMIN") 동작
+                        String role = jwtTokenUtil.getRole(jwtToken);
                         UsernamePasswordAuthenticationToken authentication =
-                                new UsernamePasswordAuthenticationToken(username, null, new ArrayList<>());
+                                new UsernamePasswordAuthenticationToken(username, null,
+                                        AuthorityUtils.createAuthorityList("ROLE_" + role));
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                         SecurityContextHolder.getContext().setAuthentication(authentication);
                     }
@@ -57,7 +60,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
                         if (username != null && jwtTokenUtil.validateToken(refreshToken)) {
                             // 새로운 액세스 토큰 발급 후, 응답 헤더에 추가
-                            String newAccessToken = jwtTokenUtil.createToken(username);
+                            String newAccessToken = jwtTokenUtil.createToken(username, jwtTokenUtil.getRole(refreshToken));
                             response.setHeader("Authorization", newAccessToken);
                         }
                     } catch (JwtException ex) {

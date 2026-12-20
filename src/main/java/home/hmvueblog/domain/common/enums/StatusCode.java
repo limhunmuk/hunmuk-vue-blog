@@ -37,7 +37,15 @@ public enum StatusCode {
 
         @Override
         public StatusCode convertToEntityAttribute(String dbData) {
-            return dbData != null ? StatusCode.fromCode(dbData) : null;
+            if (dbData == null || dbData.isBlank()) {
+                return null;
+            }
+            // 변환기 없이 저장된 예전 데이터는 순번("0","1","2")으로 들어가 있음 → 순번으로도 읽어줌
+            if (dbData.chars().allMatch(Character::isDigit)) {
+                int ordinal = Integer.parseInt(dbData);
+                return ordinal < values().length ? values()[ordinal] : null;
+            }
+            return StatusCode.fromCode(dbData);
         }
     }
 }

@@ -35,8 +35,16 @@ public class SimpleBaseEntity {
     @Convert(converter = YNCode.ConverterImpl.class)
     private YNCode delYn;
 
+    /** 소프트 삭제: 실제로 지우지 않고 delYn = Y 로 표시 (목록/상세 조회에서 제외됨) */
+    public void markDeleted() {
+        this.delYn = YNCode.Y;
+    }
+
     @PrePersist
     public void onCreate() {
+        if (this.delYn == null) {
+            this.delYn = YNCode.N; // 새로 저장하는 데이터는 기본적으로 '삭제 안 됨'
+        }
         this.regIp = IpHolder.getIp();
     }
 }

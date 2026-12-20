@@ -1,10 +1,12 @@
 package home.hmvueblog.web.filter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import home.hmvueblog.domain.member.MemberRepository;
 import home.hmvueblog.domain.member.dto.MemberDetailDto;
-import home.hmvueblog.domain.member.dto.MemberSearchDto;
 import home.hmvueblog.domain.member.entity.Member;
+import home.hmvueblog.domain.member.entity.Role;
 import home.hmvueblog.web.api.dto.LoginDetailDto;
 import home.hmvueblog.web.util.JwtTokenUtil;
 import jakarta.servlet.FilterChain;
@@ -33,14 +35,17 @@ public class JwtAuthenticationFilter extends AbstractAuthenticationProcessingFil
         this.authenticationManager = authenticationManager;
         this.memberRepository = memberRepository;
         this.jwtTokenUtil = jwtTokenUtil;
-        this.objectMapper = new ObjectMapper();
+        // LocalDate 등 Java 8 날짜 타입 직렬화를 위해 JavaTimeModule 등록 (날짜는 "2025-01-01" 형식 문자열로 출력)
+        this.objectMapper = new ObjectMapper()
+                .registerModule(new JavaTimeModule())
+                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     }
 
     @Override
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response) {
         try {
 
-            LoginDetailDto loginDto = new ObjectMapper().readValue(request.getInputStream(), LoginDetailDto.class);
+            LoginDetailDto loginDto = objectMapper.readValue(request.getInputStream(), LoginDetailDto.class);
             UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
                     loginDto.getLoginId(), loginDto.getPassword());
 
@@ -54,17 +59,13 @@ public class JwtAuthenticationFilter extends AbstractAuthenticationProcessingFil
     protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain, Authentication authResult) throws IOException, ServletException {
 
         String username = authResult.getName();
-        String accessToken = jwtTokenUtil.createToken(username);
-        String refreshToken = jwtTokenUtil.createRefreshToken(username);
-
-        System.out.println("lhm test username ==== !! " + username);
-
-
-        MemberSearchDto condition = new MemberSearchDto();
-        condition.setLoginId(username);
 
         Member member = memberRepository.findByLoginId(username).orElseThrow(() -> new IllegalArgumentException("존재하지 않는 회원입니다."));
         MemberDetailDto memDtl = MemberDetailDto.from(member);
+
+        String role = (member.getRole() != null ? member.getRole() : Role.USER).name();
+        String accessToken = jwtTokenUtil.createToken(username, role);
+        String refreshToken = jwtTokenUtil.createRefreshToken(username, role);
 
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
@@ -72,9 +73,9 @@ public class JwtAuthenticationFilter extends AbstractAuthenticationProcessingFil
         Map<String, String> tokenMap = new HashMap<>();
         tokenMap.put("accessToken", accessToken);
         tokenMap.put("refreshToken", refreshToken);
-        tokenMap.put("member", new ObjectMapper().writeValueAsString(memDtl));
+        tokenMap.put("member", objectMapper.writeValueAsString(memDtl));
 
-        new ObjectMapper().writeValue(response.getWriter(), tokenMap);
+        objectMapper.writeValue(response.getWriter(), tokenMap);
     }
 
 }

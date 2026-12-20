@@ -29,7 +29,7 @@ public class PostFormDto {
                 .statusCd(StatusCode.ACTIVE)
                 .delYn(YNCode.N)
                 .regDt(LocalDateTime.now())
-                .regId("system")
+                .regId("system") // 기본값. 저장 시 JPA Auditing(@CreatedBy)이 로그인 사용자 ID 로 덮어씀
                 .regIp("0.0.0.0")
                 .build();
     }

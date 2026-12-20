@@ -3,71 +3,11 @@
 let currentNotice = null
 let viewsIncremented = false
 
-// Declare getUrlParameter function
-function getUrlParameter(name) {
-    name = name.replace(/[[]/, "\\[").replace(/[\]]/, "\\]")
-    var regex = new RegExp("[\\?&]" + name + "=([^&#]*)")
-    var results = regex.exec(location.search)
-    return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "))
-}
-
-// Declare getPost function
-function getPost(noticeId) {
-    // Placeholder for fetching notice details
-    return {
-        id: noticeId,
-        type: "notice",
-        title: "Sample Notice",
-        authorName: "Admin",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        views: 0,
-        likes: 0,
-    }
-}
-
-// Declare incrementViews function
-function incrementViews(noticeId) {
-    // Placeholder for incrementing views
-    console.log(`Views incremented for notice ID: ${noticeId}`)
-}
-
-// Declare escapeHtml function
-function escapeHtml(text) {
-    var map = {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;",
-    }
-    return text.replace(/[&<>"']/g, (m) => map[m])
-}
-
-// Declare formatDateTime function
-function formatDateTime(date) {
-    return date.toLocaleString()
-}
-
-// Declare isAdmin function
-function isAdmin() {
-    // Placeholder for checking if user is admin
-    return true
-}
-
-// Declare toggleLike function
-function toggleLike(noticeId) {
-    // Placeholder for toggling like
-    console.log(`Like toggled for notice ID: ${noticeId}`)
-}
-
-// Declare deletePost function
-function deletePost(noticeId) {
-    // Placeholder for deleting notice
-    console.log(`Notice deleted with ID: ${noticeId}`)
-}
+// getUrlParameter, getPost, incrementViews, escapeHtml, formatDateTime,
+// isAdmin, toggleLike, deletePost, dataReady 는 script.js 제공
 
 document.addEventListener("DOMContentLoaded", () => {
+  dataReady.then(() => {
     const noticeId = getUrlParameter("id")
     if (!noticeId) {
         alert("잘못된 접근입니다.")
@@ -76,10 +16,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     loadNoticeDetail(noticeId)
+  })
 })
 
 function loadNoticeDetail(noticeId) {
-    currentNotice = getPost(noticeId)
+    currentNotice = getPost(noticeId, "notice")
 
     if (!currentNotice || currentNotice.type !== "notice") {
         showNotFound()
@@ -88,7 +29,7 @@ function loadNoticeDetail(noticeId) {
 
     // 조회수 증가 (한 번만)
     if (!viewsIncremented) {
-        incrementViews(noticeId)
+        incrementViews(noticeId, "notice")
         viewsIncremented = true
     }
 
@@ -152,7 +93,7 @@ function updateAdminActions() {
         adminActions.style.display = "flex"
 
         if (editBtn) {
-            editBtn.onclick = () => (location.href = `edit-notice.html?id=${currentNotice.id}`)
+            editBtn.onclick = () => (location.href = `notice_write.html?id=${currentNotice.id}`)
         }
 
         if (deleteBtn) {
@@ -166,7 +107,7 @@ function updateAdminActions() {
 function handleLike() {
     if (!currentNotice) return
 
-    toggleLike(currentNotice.id)
+    toggleLike(currentNotice.id, "notice")
     currentNotice.likes = (currentNotice.likes || 0) + 1
     displayNotice()
 }
@@ -175,7 +116,7 @@ function handleDelete() {
     if (!currentNotice || !isAdmin()) return
 
     if (confirm("정말로 이 공지사항을 삭제하시겠습니까?")) {
-        deletePost(currentNotice.id)
+        deletePost(currentNotice.id, "notice")
         alert("공지사항이 삭제되었습니다.")
         location.href = "notice.html"
     }

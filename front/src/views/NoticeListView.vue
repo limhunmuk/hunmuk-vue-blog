@@ -1,16 +1,23 @@
 <script setup lang="ts">
 
-import { ref, onMounted } from 'vue';
-import { useRouter } from "vue-router";
+import { ref, computed, watch } from 'vue';
+import { useRoute, useRouter } from "vue-router";
 // import axios from "axios";
 import axiosRequest from '@/stores/jwtStore.ts';
+import { useAuthStore } from '@/stores/authStore.ts';
+import ListSearchBar, { type ListSearchParams } from '@/components/ListSearchBar.vue';
+import ListPagination from '@/components/ListPagination.vue';
+import BoardTable, { type BoardRow } from '@/components/BoardTable.vue';
+import { apiParamsFromQuery, emptyPage, parsePage, searchFromQuery, PAGE_SIZE, type PageResult } from '@/utils/pagination.ts';
+const authStore = useAuthStore();
 const router = useRouter();
+const route = useRoute();
 
 interface Notice {
   noticeId: number;
   title: string;
   content: string;
-  regId: string;
+  writerEmail?: string;
   regDt: string;
   memId: number;
   logInId: string;
@@ -20,25 +27,69 @@ interface Notice {
   importantYn: string;
 }
 
-const noticeList = ref<Notice[]>([]);
+const pageData = ref<PageResult<Notice>>(emptyPage<Notice>());
+const noticeList = computed(() => pageData.value.content);
+
+// 게시판 테이블용 데이터 (번호 / 제목 / 등록자 / 등록일)
+const boardRows = computed<BoardRow[]>(() => noticeList.value.map((n) => ({
+  id: n.noticeId,
+  title: n.title,
+  writer: n.nickName || n.writerEmail,
+  regDt: n.regDt,
+  important: n.importantYn === 'Y',
+})));
+const loading = ref(false);
 
 const getNotices = async () => {
 
+  loading.value = true;
   axiosRequest.get('/notice', {
+    params: apiParamsFromQuery(route.query) // { title, writer, startDate, endDate, page(0부터), size }
   })
     .then((response) => {
-      noticeList.value = response.data;
-      console.log("공지사항 목록:", noticeList.value);
+      const result = parsePage<Notice>(response.data);
+      // 삭제 등으로 현재 페이지가 비었으면 마지막 페이지로 이동
+      if (result.content.length === 0 && result.totalPages > 0 && result.page >= result.totalPages) {
+        onPageChange(result.totalPages - 1);
+        return;
+      }
+      pageData.value = result;
     })
     .catch((error) => {
       console.error('공지사항 목록 조회 실패:', error);
-      alert('공지사항 목록을 불러오는 데 실패했습니다.');
+      alert('새소식 목록을 불러오는 데 실패했습니다.');
+    })
+    .finally(() => {
+      loading.value = false;
     });
 };
 
-onMounted(() => {
-  getNotices();
-});
+// ---------- 검색 / 페이지 (URL 쿼리가 기준) ----------
+// 검색 조건과 페이지 번호를 URL(?page=2&title=..)에 담아두므로
+// 새로고침, 뒤로가기, 링크 공유 시에도 같은 목록이 보임
+const searchInitial = computed(() => searchFromQuery(route.query));
+const isSearching = () => Object.keys(searchInitial.value).length > 0;
+
+const onSearch = (params: ListSearchParams) => {
+  const query = { ...params }; // 새 검색은 항상 1페이지부터 (page 생략 = 1페이지)
+  if (JSON.stringify(query) === JSON.stringify(route.query)) {
+    getNotices(); // URL 이 같으면 watch 가 동작하지 않으므로 직접 다시 조회
+  } else {
+    router.push({ query });
+  }
+};
+
+const onPageChange = (page: number) => {
+  router.push({ query: { ...route.query, page: String(page + 1) } });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+// URL 쿼리가 바뀔 때마다(검색, 페이지 이동, 뒤로가기) 목록 다시 조회
+// (상세 화면 등 다른 페이지로 이동할 때도 query 가 바뀌므로, 이 목록 화면일 때만 조회)
+const listRouteName = route.name;
+watch(() => route.query, () => {
+  if (route.name === listRouteName) getNotices();
+}, { immediate: true });
 
 const goToDetail = (id: number) => {
   router.push({ name: 'noticeDetail', params: { noticeId: id } });
@@ -49,42 +100,19 @@ const goToEdit = (id: number) => {
 };
 
 const deleteNotice = async (id: number) => {
-  if (confirm('정말로 이 공지사항을 삭제하시겠습니까?')) {
+  if (confirm('정말로 이 새소식을 삭제하시겠습니까?')) {
     try {
-      const response = await fetch(`/api/notice/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem("accessToken")}`
-        }
-      });
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-      alert('공지사항이 삭제되었습니다.');
+      await axiosRequest.delete(`/notice/${id}`); // 공용 인스턴스 → 토큰 자동 첨부
+      alert('새소식이 삭제되었습니다.');
       getNotices(); // Refresh the list after deletion
     } catch (error) {
       console.error('Error deleting notice:', error);
-      alert('공지사항 삭제에 실패했습니다.');
+      alert('새소식 삭제에 실패했습니다.');
     }
   }
 };
 
-const formatDate = (dateString: string) => {
-  const date = new Date(dateString);
-  return date.toLocaleDateString('ko-KR', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-};
-
-const isAdmin = () => {
-  // Assuming you have a method to check if the user is an admin
-  return localStorage.getItem("isAdmin") === "true";
-};
+const isAdmin = () => authStore.isAdmin;
 
 const isLoggedIn = () => {
   return !!localStorage.getItem("accessToken");
@@ -97,135 +125,49 @@ const isLoggedIn = () => {
 <template>
   <div class="container">
     <div class="page-header">
-      <h1>공지사항</h1>
-      <router-link :to="{name: 'noticeCreate'}" class="btn btn-danger" id="adminBtn" style="">
+      <h1>새소식</h1>
+      <router-link v-if="isAdmin()" :to="{name: 'noticeCreate'}" class="btn btn-danger" id="adminBtn">
         <i class="fas fa-pen"></i>
         공지 작성
       </router-link>
     </div>
-    <div id="noticesList">
-     <div v-if="noticeList.length === 0" class="empty-state">
-      <p>등록된 공지사항이 없습니다.</p>
-     </div>
+    <ListSearchBar :initial="searchInitial" @search="onSearch" />
 
-      <article v-for="notice in noticeList.content" :key="notice.id" class="notice-item">
-        <div class="notice-item-header">
-          <div style="flex: 1;" @click="goToDetail(notice.noticeId)">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
-              <h2 class="notice-title">{{ notice.title }}</h2>
-              <span class="important-badge" v-show='notice.importantYn === "Y"'>중요</span>
-            </div>
-          </div>
-          <div v-if="isAdmin()" class="admin-actions">
-            <button class="admin-action-btn" @click="goToEdit(notice.noticeId)" title="수정">
-              <i class="fas fa-edit"></i>
-            </button>
-            <button class="admin-action-btn delete" @click="deleteNotice(notice.noticeId)" title="삭제">
-              <i class="fas fa-trash"></i>
-            </button>
-          </div>
+    <BoardTable
+        :rows="boardRows"
+        :page="pageData.page"
+        :size="PAGE_SIZE"
+        :total-elements="pageData.totalElements"
+        :loading="loading"
+        :empty-text="isSearching() ? '검색 결과가 없습니다.' : '등록된 새소식이 없습니다.'"
+        @select="goToDetail"
+    >
+      <!-- 관리자에게만 수정/삭제 칸 표시 -->
+      <template v-if="isAdmin()" #actions="{ row }">
+        <div class="admin-actions">
+          <button class="admin-action-btn" @click="goToEdit(row.id)" title="수정">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="admin-action-btn delete" @click="deleteNotice(row.id)" title="삭제">
+            <i class="fas fa-trash"></i>
+          </button>
         </div>
+      </template>
+    </BoardTable>
 
-        <div @click="goToDetail(notice.noticeId)">
-          <p class="notice-date">2025-03-01</p>
-          <p class="notice-content">{{ notice.content }}</p>
-          <div class="notice-stats">
-            <div class="notice-stats-left">
-              <div class="stat-item">
-                <i class="fas fa-eye"></i>
-                <span>{{ notice.viewCnt || 0 }}</span>
-              </div>
-            </div>
-            <div class="stat-item">
-              <i class="fas fa-heart"></i>
-              <span>{{ notice.likeCnt || 0 }}</span>
-            </div>
-          </div>
-        </div>
-      </article>
-    </div>
+    <ListPagination
+        :page="pageData.page"
+        :total-pages="pageData.totalPages"
+        :total-elements="pageData.totalElements"
+        @change="onPageChange"
+    />
   </div>
 </template>
 
 <style scoped>
-.notice-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 2rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #374151;
-}
-
-.notice-header h1 {
-  font-size: 2rem;
-  font-weight: bold;
-}
-
-.admin-btn {
-  background-color: #dc2626;
-  color: white;
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 0.375rem;
-  font-weight: 500;
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  transition: background-color 0.2s;
-}
-
-.admin-btn:hover {
-  background-color: #b91c1c;
-}
-
-.notice-item {
-  background-color: #1f2937;
-  border-radius: 0.5rem;
-  padding: 1.5rem;
-  margin-bottom: 1rem;
-  transition: background-color 0.2s;
-  cursor: pointer;
-}
-
-.notice-item:hover {
-  background-color: #111827;
-}
-
-.notice-item-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
-}
-
-.notice-title {
-  font-size: 1.25rem;
-  font-weight: 500;
-  color: white;
-  text-decoration: none;
-  transition: color 0.2s;
-}
-
-.notice-title:hover {
-  color: #f87171;
-}
-
-.important-badge {
-  background-color: rgba(220, 38, 38, 0.2);
-  color: #f87171;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
 .admin-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-left: 1rem;
+  display: inline-flex;
+  gap: 0.25rem;
 }
 
 .admin-action-btn {
@@ -233,8 +175,8 @@ const isLoggedIn = () => {
   border: none;
   color: #9ca3af;
   cursor: pointer;
-  padding: 0.25rem;
-  border-radius: 0.25rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 0.375rem;
   transition: all 0.2s;
 }
 
@@ -246,39 +188,5 @@ const isLoggedIn = () => {
 .admin-action-btn.delete:hover {
   background-color: rgba(220, 38, 38, 0.2);
   color: #f87171;
-}
-
-.notice-date {
-  color: #9ca3af;
-  font-size: 0.875rem;
-  margin-bottom: 0.75rem;
-}
-
-.notice-content {
-  color: #d1d5db;
-  margin-bottom: 1rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.notice-stats {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.875rem;
-  color: #6b7280;
-}
-
-.notice-stats-left {
-  display: flex;
-  gap: 1rem;
-}
-
-.empty-state {
-  text-align: center;
-  padding: 3rem;
-  color: #9ca3af;
 }
 </style>

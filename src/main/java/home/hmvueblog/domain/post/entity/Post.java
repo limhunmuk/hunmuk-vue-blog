@@ -40,6 +40,7 @@ public class Post extends BaseEntity {
     private String content;
 
     @Column(name = "status_cd", length = 5)
+    @Convert(converter = StatusCode.ConverterImpl.class) // DB 값 'A'/'D'/'H' ↔ enum (없으면 순번 숫자로 읽어서 오류)
     private StatusCode statusCd;
 
     @Column(name = "upload_file_id")

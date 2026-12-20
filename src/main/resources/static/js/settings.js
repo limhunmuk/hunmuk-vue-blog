@@ -10,24 +10,13 @@ let userSettings = {
     blogTitle: "내 블로그",
 }
 
-let currentUser = {} // Declare currentUser variable
-const posts = [] // Declare posts variable
-const comments = [] // Declare comments variable
-
-function requireAuth() {
-    // Placeholder for requireAuth function
-    return true // Assume user is authenticated for demonstration
-}
-
-function logout() {
-    // Placeholder for logout function
-    currentUser = {} // Clear current user for demonstration
-}
+// currentUser, posts, comments, requireAuth, logout,
+// updateUserInterface, dataReady 는 script.js 제공
 
 document.addEventListener("DOMContentLoaded", () => {
     if (!requireAuth()) return
 
-    loadSettingsPage()
+    dataReady.then(loadSettingsPage)
 })
 
 function loadSettingsPage() {
@@ -259,10 +248,6 @@ function deleteAccount() {
             alert("계정 삭제가 취소되었습니다.")
         }
     }
-}
-
-function updateUserInterface() {
-    // Placeholder for updateUserInterface function
 }
 
 // 설정 페이지에서 로그인 상태 변경 시 페이지 새로고침

@@ -8,6 +8,10 @@ let routeInfo = useRoute();
 
 import apiClient from '@/stores/jwtStore.ts'
 
+// 모달 표시 여부는 App.vue 가 v-if 로 관리한다. DOM 을 직접 건드리면 안 되고
+// 이벤트로 알려야 한다 (App.vue: @closeJoinPop / @switchToLogin)
+const emit = defineEmits(['closeJoinPop', 'switchToLogin']);
+
 interface Member {
   id: number
   email: string
@@ -33,34 +37,14 @@ regMember.value = {
   confirmPassword: '$gnsanr1234'
 }
 // 인증 관련 함수
+// 로그인 모달로 전환. LoginModal 은 이 시점에 마운트되어 있지 않으므로
+// getElementById 로는 찾을 수 없다 (기존 구현이 TypeError 나던 이유).
 function showLoginModal() {
-  const modal  = document.getElementById("loginModal")
-  modal.classList.add("show")
-  closeModal("registerModal")
+  emit('switchToLogin')
 }
 
-function showRegisterModal() {
-  const modal = document.getElementById("registerModal")
-  modal.classList.add("show")
-  closeModal("loginModal")
-}
-
-function closeModal(modalId) {
-  const modal = document.getElementById(modalId)
-  modal.classList.remove("show")
-
-  // 에러 메시지 초기화
-  const errorElement = modal.querySelector(".error-message")
-  if (errorElement) {
-    errorElement.classList.remove("show")
-    errorElement.textContent = ""
-  }
-
-  // 폼 초기화
-  const form = modal.querySelector("form")
-  if (form) {
-    form.reset()
-  }
+function closeModal() {
+  emit('closeJoinPop')
 }
 
 function togglePassword(inputId) {
@@ -76,6 +60,11 @@ function togglePassword(inputId) {
     icon.className = "fas fa-eye"
   }
 }
+
+// 소셜 로그인은 아직 백엔드 OAuth2 연동이 없다 (LoginModal 과 동일한 미구현 상태)
+const socialLogin = (provider) => {
+  alert(`${provider}로 로그인 시도`);
+};
 
 function showError(modalId, message) {
   const modal = document.getElementById(modalId)
@@ -139,7 +128,7 @@ async function handleRegister() {
   .then(response => {
       console.log("회원가입 성공:", response.data)
       alert("회원가입이 완료되었습니다. 로그인해주세요.")
-      closeModal("registerModal")
+      closeModal()
       showLoginModal()
   })
   .catch(error => {
@@ -161,7 +150,7 @@ async function handleRegister() {
     <div class="modal-content">
       <div class="modal-header">
         <h1>회원가입</h1>
-        <button class="modal-close" onclick="closeModal('registerModal')" aria-label="닫기">&times;</button>
+        <button class="modal-close" @click="closeModal" aria-label="닫기">&times;</button>
       </div>
       <div class="modal-header">새 계정을 만들어 블로그를 시작하세요.</div>
       <form id="registerForm" @submit.prevent="handleRegister">
@@ -181,7 +170,7 @@ async function handleRegister() {
           <label for="registerPassword">비밀번호</label>
           <div class="password-input">
             <input type="password" id="registerPassword" placeholder="비밀번호를 입력하세요 (최소 6자)" required v-model="regMember.password">
-            <button type="button" class="password-toggle" onclick="togglePassword('registerPassword')" aria-label="비밀번호 보기">
+            <button type="button" class="password-toggle" @click="togglePassword('registerPassword')" aria-label="비밀번호 보기">
               <i class="fas fa-eye"></i>
             </button>
           </div>
@@ -190,7 +179,7 @@ async function handleRegister() {
           <label for="registerConfirmPassword">비밀번호 확인</label>
           <div class="password-input">
             <input type="password" id="registerConfirmPassword" placeholder="비밀번호를 다시 입력하세요" required v-model="regMember.confirmPassword">
-            <button type="button" class="password-toggle" onclick="togglePassword('registerConfirmPassword')" aria-label="비밀번호 보기">
+            <button type="button" class="password-toggle" @click="togglePassword('registerConfirmPassword')" aria-label="비밀번호 보기">
               <i class="fas fa-eye"></i>
             </button>
           </div>
@@ -203,7 +192,7 @@ async function handleRegister() {
 
       <div class="social-login">
         <div class="divider"><span>또는</span></div>
-        <button class="btn btn-social google" onclick="socialLogin('google')">
+        <button class="btn btn-social google" @click="socialLogin('google')">
           <svg width="18" height="18" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -212,14 +201,14 @@ async function handleRegister() {
           </svg>
           Google로 계속하기
         </button>
-        <button class="btn btn-social github" onclick="socialLogin('github')">
+        <button class="btn btn-social github" @click="socialLogin('github')">
           <i class="fab fa-github"></i>
           GitHub로 계속하기
         </button>
       </div>
 
       <div class="modal-footer">
-        <p>이미 계정이 있으신가요? <a href="#" onclick="showLoginModal()">로그인</a></p>
+        <p>이미 계정이 있으신가요? <a href="#" @click.prevent="showLoginModal">로그인</a></p>
       </div>
     </div>
   </div>

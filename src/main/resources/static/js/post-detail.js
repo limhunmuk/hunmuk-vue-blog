@@ -2,83 +2,21 @@
 
 let currentPost = null
 let viewsIncremented = false
-const currentUser = null // Declare currentUser variable
-
-function getUrlParameter(name) {
-    // Dummy implementation for getUrlParameter
-    return new URLSearchParams(window.location.search).get(name)
-}
-
-function getPost(postId) {
-    // Dummy implementation for getPost
-    return {
-        id: postId,
-        type: "post",
-        title: "Sample Title",
-        authorName: "Author",
-        authorId: "1",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        views: 0,
-        likes: 0,
-        content: "Sample content",
-    }
-}
-
-function incrementViews(postId) {
-    // Dummy implementation for incrementViews
-    console.log(`Incrementing views for post ${postId}`)
-}
-
-function escapeHtml(text) {
-    // Dummy implementation for escapeHtml
-    return text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;")
-}
-
-function formatDateTime(date) {
-    // Dummy implementation for formatDateTime
-    return date.toLocaleString()
-}
-
-function getCommentsByPostId(postId) {
-    // Dummy implementation for getCommentsByPostId
-    return []
-}
-
-function addComment(comment) {
-    // Dummy implementation for addComment
-    console.log(`Adding comment: ${comment.content}`)
-}
-
-function deleteComment(commentId) {
-    // Dummy implementation for deleteComment
-    console.log(`Deleting comment with id: ${commentId}`)
-}
-
-function toggleLike(postId) {
-    // Dummy implementation for toggleLike
-    console.log(`Toggling like for post ${postId}`)
-}
-
-function deletePost(postId) {
-    // Dummy implementation for deletePost
-    console.log(`Deleting post with id: ${postId}`)
-}
+// currentUser, getUrlParameter, getPost, incrementViews, escapeHtml,
+// formatDateTime, getCommentsByPostId, addComment, deleteComment,
+// toggleLike, deletePost, dataReady 는 script.js 제공
 
 document.addEventListener("DOMContentLoaded", () => {
+  dataReady.then(() => {
     const postId = getUrlParameter("id")
     if (!postId) {
         alert("잘못된 접근입니다.")
-        location.href = ""
+        location.href = "post.html"
         return
     }
 
     loadPostDetail(postId)
+  })
 })
 
 function loadPostDetail(postId) {
@@ -97,7 +35,7 @@ function loadPostDetail(postId) {
 
     displayPost()
     updatePostActions()
-    loadComments()
+    loadPostComments()
     updateCommentForm()
 }
 
@@ -154,7 +92,7 @@ function updatePostActions() {
         postActions.style.display = "flex"
 
         if (editBtn) {
-            editBtn.onclick = () => (location.href = `edit-post.html?id=${currentPost.id}`)
+            editBtn.onclick = () => (location.href = `post_write.html?id=${currentPost.id}`)
         }
 
         if (deleteBtn) {
@@ -183,7 +121,7 @@ function updateCommentForm() {
     }
 }
 
-function loadComments() {
+function loadPostComments() {
     const postComments = getCommentsByPostId(currentPost.id)
     const commentCount = document.getElementById("commentCount")
     const commentsList = document.getElementById("commentsList")
@@ -262,7 +200,7 @@ async function handleAddComment(event) {
         })
 
         document.getElementById("commentContent").value = ""
-        loadComments()
+        loadPostComments()
     } catch (error) {
         console.error("댓글 작성 오류:", error)
         alert("댓글 작성 중 오류가 발생했습니다.")
@@ -275,7 +213,7 @@ async function handleAddComment(event) {
 function handleDeleteComment(commentId) {
     if (confirm("댓글을 삭제하시겠습니까?")) {
         deleteComment(commentId)
-        loadComments()
+        loadPostComments()
     }
 }
 

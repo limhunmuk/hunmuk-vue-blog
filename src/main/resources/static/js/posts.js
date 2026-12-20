@@ -1,25 +1,9 @@
 // 게시물 목록 페이지 전용 스크립트
 
-const currentUser = null // Declare currentUser variable
-const posts = [] // Declare posts variable
-const comments = [] // Declare comments variable
-
-function escapeHtml(unsafe) {
-    return unsafe
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;")
-}
-
-function formatDate(dateString) {
-    const date = new Date(dateString)
-    return date.toLocaleDateString()
-}
+// currentUser, posts, comments, escapeHtml, formatDate, dataReady 는 script.js 제공
 
 document.addEventListener("DOMContentLoaded", () => {
-    loadPostsPage()
+    dataReady.then(loadPostsPage)
 })
 
 function loadPostsPage() {
@@ -50,7 +34,7 @@ function loadPostsList() {
         postsContainer.innerHTML = `
       <div class="empty-state">
         <p>아직 작성된 게시물이 없습니다.</p>
-        ${currentUser ? '<p><a href="write-post.html" class="btn btn-primary" style="margin-top: 1rem;">첫 게시물 작성하기</a></p>' : ""}
+        ${currentUser ? '<p><a href="post_write.html" class="btn btn-primary" style="margin-top: 1rem;">첫 게시물 작성하기</a></p>' : ""}
       </div>
     `
         return
@@ -60,7 +44,7 @@ function loadPostsList() {
         .map((post) => {
             const postComments = comments.filter((comment) => comment.postId === post.id)
             return `
-      <article class="post-item" onclick="location.href='post-detail.html?id=${post.id}'">
+      <article class="post-item" onclick="location.href='post_detail.html?id=${post.id}'">
         <div class="post-item-header">
           <h2 class="post-item-title">${escapeHtml(post.title)}</h2>
           <div class="post-item-meta">

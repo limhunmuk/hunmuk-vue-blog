@@ -1,0 +1,101 @@
+spring:
+  application:
+    name: hm-vue-blog
+
+  datasource:
+    driver-class-name: net.sf.log4jdbc.sql.jdbcapi.DriverSpy
+    url: jdbc:log4jdbc:mysql://127.0.0.1:3306/hm-branch
+    username: hunmuk
+    password: 1234
+    hikari:
+      connection-timeout: 8000
+      max-lifetime: 58000
+      keepalive-time: 30000      # max-lifetime보다 작게 (기동 시 Hikari 경고 제거)
+      maximum-pool-size: 10
+
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: false
+
+  # 비밀번호 재설정 메일 (Gmail 예시: 구글 계정 > 보안 > 앱 비밀번호 발급 후 환경변수로 설정)
+  #   MAIL_USERNAME=보내는계정@gmail.com  MAIL_PASSWORD=앱비밀번호16자리  MAIL_ENABLED=true
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+  # AI 챗봇 모델 선택 (AI_PROVIDER)
+  #   ollama    : 로컬 LLM, 개발용 (설치 후 `ollama pull qwen2.5:7b`)
+  #   anthropic : Claude API, 배포용 (ANTHROPIC_API_KEY 필요, 키는 yml 에 적지 말고 환경변수로)
+  ai:
+    model:
+      chat: ${AI_PROVIDER:ollama} # 선택한 쪽 ChatModel 만 생성됨
+      embedding: none            # 임베딩(벡터 검색)은 아직 안 씀
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      chat:
+        options:
+          model: ${ANTHROPIC_MODEL:claude-haiku-5-5} # 작은 모델로도 충분 (근거 자료가 작음), 비용 절감
+          max-tokens: 1024       # 답변 길이 상한 = 질문 1건당 비용 상한
+          temperature: 0.3
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:exaone3.5:7.8b} # LG EXAONE: 한국어 품질 우수 (비상업 라이선스, 개인 포트폴리오 용도)
+          temperature: 0.3       # 사실 위주 답변 (낮을수록 덜 지어냄)
+          num-ctx: 16384         # 포트폴리오 전체를 시스템 프롬프트에 넣으므로 기본(2048~4096)보다 크게
+
+  mvc:
+    async:
+      request-timeout: 180s      # 스트리밍 응답 (로컬 LLM 은 긴 답변에 수십 초 걸릴 수 있음)
+
+app:
+  jwt:
+    # 로그인 토큰 서명 키 (HS512, Base64). 기본값은 개발용이며 이미 저장소에 공개된 값이므로
+    # 운영에서는 반드시 JWT_SECRET 환경변수로 새 키를 지정 (예: openssl rand -base64 64)
+    secret: ${JWT_SECRET:Y2hvcHBhLWRvbnQtYml0ZS1tZS1zcHJpbmctYm9vdC1qd3QtdGVzdC1zZWNyZXQta2V5LWNob3BwYS1kb250LWJpdGUtbWUtc3ByaW5nLWJvb3Qtand0LXRlc3Qtc2VjcmV0LWtleQo}
+  # 메일 속 링크가 가리킬 프론트 주소 (배포 시 실제 도메인으로)
+  front-url: ${APP_FRONT_URL:http://localhost:5173}
+  mail:
+    # false 면 메일을 보내지 않고 재설정 링크를 서버 콘솔 로그에만 출력 (개발용)
+    enabled: ${MAIL_ENABLED:false}
+    # 개발용: 메일 발송이 꺼져 있을 때 재설정 링크를 "비밀번호 찾기" 화면 버튼 밑에 바로 표시
+    #   ⚠ 켜져 있으면 누구나 남의 비밀번호를 바꿀 수 있음 → 배포 시 반드시 false (또는 MAIL_ENABLED=true)
+    show-dev-link: ${RESET_DEV_LINK:true}
+  chat:
+    # 문의하기 메일을 받을 주소
+    contact-to: ${CHAT_CONTACT_TO:ihm2119@naver.com}
+    # 남용 방지: IP당 10분에 보낼 수 있는 질문 수 / 서버 전체 하루 질문 수
+    per-ip-limit: ${CHAT_PER_IP_LIMIT:20}
+    daily-limit: ${CHAT_DAILY_LIMIT:500}
+    # 이전 대화 중 모델에 함께 보내는 메시지 수 (문맥 유지용)
+    history-size: 10
+
+server:
+  port: 8080
+  tomcat:
+    accept-count: 20
+    connection-timeout: 10000
+    uri-encoding: UTF-8
+    threads:
+      max: 400
+  error:
+    whitelabel:
+      enabled: true
+
+logging:
+  level:
+    log4jdbc.log4j2: WARN        # 커넥션/ResultSet 줄줄이 로그 끔

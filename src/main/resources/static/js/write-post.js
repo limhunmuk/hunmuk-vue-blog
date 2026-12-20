@@ -1,9 +1,6 @@
 // 게시물 작성 페이지 전용 스크립트
 
-// Declare variables before using them
-const requireAuth = () => true // Placeholder function, replace with actual implementation
-const currentUser = { id: 1, nickname: "user1" } // Placeholder object, replace with actual implementation
-const createPost = (post) => console.log(post) // Placeholder function, replace with actual implementation
+// requireAuth, currentUser, createPost 는 script.js 제공
 
 document.addEventListener("DOMContentLoaded", () => {
     if (!requireAuth()) return

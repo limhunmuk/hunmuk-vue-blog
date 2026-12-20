@@ -29,6 +29,11 @@ apiClient.interceptors.response.use(
     async (error) => {
       const originalRequest = error.config;
 
+      // 로그인 요청의 401 은 "아이디/비밀번호 틀림" → 토큰 재발급/홈 이동 없이 화면(LoginModal)에서 처리
+      if (originalRequest?.url === '/login') {
+        return Promise.reject(error);
+      }
+
       if ((error.response?.status === 401) && !originalRequest._retry) {
         originalRequest._retry = true;
 
@@ -52,12 +57,16 @@ apiClient.interceptors.response.use(
             authStore.logout(); // ✅ 토큰 제거
 
             alert("세션이 만료되었습니다. 다시 로그인해주세요.");
-            router.push({ name: "/" });
+            router.push({ name: "home" });
           }
         }
       }
 
-      router.push({ name: "/" });
+      if(error.response?.status === 401) {
+        router.push({ name: "home" });
+      }
+
+      return Promise.reject(error);
     }
 );
 

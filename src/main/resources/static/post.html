@@ -141,7 +141,7 @@
 
         <div class="user-profile hidden" id="userProfile">
           <div class="user-avatar">
-            <img id="userAvatar" src="/placeholder.svg" alt="프로필" class="avatar">
+            <img id="userAvatar" src="/img/placeholder.svg" alt="프로필" class="avatar">
             <i class="fas fa-user" id="defaultAvatar"></i>
           </div>
           <span class="user-nickname" id="userNickname"></span>
@@ -170,7 +170,7 @@
   <div class="container">
     <div class="page-header">
       <h1>끄적이기</h1>
-      <a href="write-post.html" class="btn btn-primary" id="writeBtn" style="display: none;">
+      <a href="post_write.html" class="btn btn-primary" id="writeBtn" style="display: none;">
         <i class="fas fa-pen"></i>
         글쓰기
       </a>
@@ -280,80 +280,9 @@
   </div>
 </div>
 
-<script src="./js/script.js"></script>
-<script src="./js/posts.js"></script>
+<script src="/js/script.js"></script>
+<script src="/js/posts.js"></script>
 <script>
-    // 페이지별 초기화
-    document.addEventListener('DOMContentLoaded', function() {
-        loadPostsPage();
-    });
-
-    function loadPostsPage() {
-        updateWriteButton();
-        loadPostsList();
-    }
-
-    function updateWriteButton() {
-        const writeBtn = document.getElementById('writeBtn');
-        if (currentUser) {
-            writeBtn.style.display = 'inline-flex';
-        } else {
-            writeBtn.style.display = 'none';
-        }
-    }
-
-    function loadPostsList() {
-        const posts = JSON.parse(localStorage.getItem('blog_posts') || '[]');
-        const comments = JSON.parse(localStorage.getItem('blog_comments') || '[]');
-        const regularPosts = posts
-            .filter(post => post.type === 'post')
-            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-        const postsContainer = document.getElementById('postsList');
-
-        if (regularPosts.length === 0) {
-            postsContainer.innerHTML = `
-                    <div class="empty-state">
-                        <p>아직 작성된 게시물이 없습니다.</p>
-                        ${currentUser ? '<p><a href="write-post.html" class="btn btn-primary" style="margin-top: 1rem;">첫 게시물 작성하기</a></p>' : ''}
-                    </div>
-                `;
-            return;
-        }
-
-        postsContainer.innerHTML = regularPosts.map(post => {
-            const postComments = comments.filter(comment => comment.postId === post.id);
-            return `
-                    <article class="post-item" onclick="location.href='post-detail.html?id=${post.id}'">
-                        <div class="post-item-header">
-                            <h2 class="post-item-title">${escapeHtml(post.title)}</h2>
-                            <div class="post-item-meta">
-                                <div>${escapeHtml(post.authorName)}</div>
-                                <div>${formatDate(post.createdAt)}</div>
-                            </div>
-                        </div>
-                        <p class="post-item-content">${escapeHtml(post.content)}</p>
-                        <div class="post-item-stats">
-                            <div class="post-stats-left">
-                                <div class="stat-item">
-                                    <i class="fas fa-eye"></i>
-                                    <span>${post.views || 0}</span>
-                                </div>
-                                <div class="stat-item">
-                                    <i class="fas fa-comment"></i>
-                                    <span>${postComments.length}</span>
-                                </div>
-                            </div>
-                            <div class="stat-item">
-                                <i class="fas fa-heart"></i>
-                                <span>${post.likes || 0}</span>
-                            </div>
-                        </div>
-                    </article>
-                `;
-        }).join('');
-    }
-
     // 사용자 상태 변경 시 글쓰기 버튼 업데이트
     const originalUpdateUserInterface = updateUserInterface;
     updateUserInterface = function() {

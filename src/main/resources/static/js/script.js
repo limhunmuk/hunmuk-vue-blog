@@ -3,8 +3,66 @@ let currentUser = null
 let weatherData = null
 let posts = []
 let comments = []
-const updateWriteButton = null
-const updateAdminButton = null
+
+// ───────────────────────────────────────────────────────────
+// 서버 API 연동
+//  - 백엔드 DTO(postId/viewCnt/regDt...)를 화면이 기대하는
+//    형태(id/views/createdAt...)로 변환해서 posts 에 채운다.
+//  - 목록 API는 Spring Page 라서 content 배열을 꺼낸다.
+// ───────────────────────────────────────────────────────────
+async function fetchList(path) {
+    const res = await fetch(path, { headers: { Accept: "application/json" } })
+    if (!res.ok) throw new Error(path + " → HTTP " + res.status)
+    const body = await res.json()
+    return Array.isArray(body) ? body : (body.content || [])
+}
+
+function mapPost(p) {
+    return {
+        id: String(p.postId),
+        type: "post",
+        title: p.title || "",
+        content: p.content || "",
+        authorId: p.memId == null ? null : String(p.memId),
+        authorName: p.nickName || p.regId || "익명",
+        createdAt: p.regDt,
+        updatedAt: p.modDt || p.regDt,
+        views: p.viewCnt || 0,
+        likes: p.likeCnt || 0,
+        commentCount: p.commentCnt || 0,
+    }
+}
+
+function mapNotice(n) {
+    return {
+        id: String(n.noticeId),
+        type: "notice",
+        title: n.title || "",
+        content: n.content || "",
+        authorId: n.memId == null ? null : String(n.memId),
+        authorName: n.nickName || n.regId || "관리자",
+        createdAt: n.regDt,
+        updatedAt: n.regDt,
+        views: n.viewCnt || 0,
+        likes: n.likeCnt || 0,
+        important: n.importantYn === "Y",
+    }
+}
+
+// 각 페이지 스크립트는 이 Promise 가 끝난 뒤에 렌더링해야 한다.
+const dataReady = (async () => {
+    try {
+        const [postList, noticeList] = await Promise.all([
+            fetchList("/api/post"),
+            fetchList("/api/notice"),
+        ])
+        posts = postList.map(mapPost).concat(noticeList.map(mapNotice))
+    } catch (err) {
+        console.error("서버 데이터 로드 실패:", err)
+        posts = []
+    }
+    return posts
+})()
 
 // 초기화
 document.addEventListener("DOMContentLoaded", () => {
@@ -13,57 +71,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function initializeApp() {
     loadCurrentUser()
-    loadPosts()
     loadComments()
     updateUserInterface()
     updateCurrentTime()
     loadWeatherData()
-    loadRecentPosts()
+
+    // 서버 데이터가 도착한 뒤에 목록을 그린다
+    dataReady.then(loadRecentPosts)
 
     // 시간 업데이트 (1초마다)
     setInterval(updateCurrentTime, 1000)
 
     // 날씨 업데이트 (10분마다)
     setInterval(loadWeatherData, 10 * 60 * 1000)
-
-    // 초기 샘플 데이터 생성
-    initializeSampleData()
 }
 
-// 초기 샘플 데이터 생성
-function initializeSampleData() {
-    const existingPosts = localStorage.getItem("blog_posts")
-    if (!existingPosts) {
-        const samplePosts = [
-            {
-                id: "1",
-                title: "첫 번째 게시물",
-                content: "안녕하세요! 첫 번째 게시물입니다. 이 블로그에서 다양한 이야기를 나누고 싶습니다.",
-                authorId: "1",
-                authorName: "관리자",
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-                views: 15,
-                likes: 3,
-                type: "post",
-            },
-            {
-                id: "2",
-                title: "중요한 공지사항",
-                content: "모든 사용자들이 확인해야 할 중요한 공지사항입니다. 블로그 이용 규칙과 가이드라인을 안내드립니다.",
-                authorId: "1",
-                authorName: "관리자",
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-                views: 45,
-                likes: 8,
-                type: "notice",
-            },
-        ]
-        localStorage.setItem("blog_posts", JSON.stringify(samplePosts))
-        posts = samplePosts
-    }
-}
 
 // 데이터 로드 함수들
 function loadCurrentUser() {
@@ -78,17 +100,6 @@ function loadCurrentUser() {
     }
 }
 
-function loadPosts() {
-    const savedPosts = localStorage.getItem("blog_posts")
-    if (savedPosts) {
-        try {
-            posts = JSON.parse(savedPosts)
-        } catch (error) {
-            console.error("게시물 데이터 파싱 오류:", error)
-            posts = []
-        }
-    }
-}
 
 function loadComments() {
     const savedComments = localStorage.getItem("blog_comments")
@@ -512,7 +523,7 @@ function loadRecentPosts() {
     postsContainer.innerHTML = recentPosts
         .map(
             (post) => `
-        <article class="post-card" onclick="location.href='post-detail.html?id=${post.id}'">
+        <article class="post-card" onclick="location.href='post_detail.html?id=${post.id}'">
           <h3 class="post-title">${escapeHtml(post.title)}</h3>
           <p class="post-date">${formatDate(post.createdAt)}</p>
           <p class="post-content">${escapeHtml(post.content)}</p>
@@ -548,8 +559,8 @@ function updatePost(id, updatedData) {
     return null
 }
 
-function deletePost(id) {
-    posts = posts.filter((post) => post.id !== id)
+function deletePost(id, type = "post") {
+    posts = posts.filter((post) => !(post.id === id && post.type === type))
     localStorage.setItem("blog_posts", JSON.stringify(posts))
 
     // 관련 댓글도 삭제
@@ -557,20 +568,21 @@ function deletePost(id) {
     localStorage.setItem("blog_comments", JSON.stringify(comments))
 }
 
-function getPost(id) {
-    return posts.find((post) => post.id === id)
+// 게시글과 공지는 id 시퀀스가 따로이므로 type 까지 함께 비교해야 한다.
+function getPost(id, type = "post") {
+    return posts.find((post) => post.id === id && post.type === type)
 }
 
-function incrementViews(id) {
-    const post = posts.find((p) => p.id === id)
+function incrementViews(id, type = "post") {
+    const post = posts.find((p) => p.id === id && p.type === type)
     if (post) {
         post.views = (post.views || 0) + 1
         localStorage.setItem("blog_posts", JSON.stringify(posts))
     }
 }
 
-function toggleLike(id) {
-    const post = posts.find((p) => p.id === id)
+function toggleLike(id, type = "post") {
+    const post = posts.find((p) => p.id === id && p.type === type)
     if (post) {
         post.likes = (post.likes || 0) + 1
         localStorage.setItem("blog_posts", JSON.stringify(posts))
