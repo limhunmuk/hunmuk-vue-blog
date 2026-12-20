@@ -26,15 +26,15 @@ interface RegisterForm {
 }
 
 const regMember = ref<RegisterForm>({
-  email: 'ihm2119@naver.com',
-  name: '테스트',
-  nickName: '룩엣더',
+  email: '',
+  name: '',
+  nickName: '',
   memType: 'Normal',
-  phoneNo: '010-2020-2121',
-  addr: '서울특별시 성북동',
-  addrDtl: '성신여대입구역 1번출구',
-  password: '$gnsanr1234',
-  confirmPassword: '$gnsanr1234'
+  phoneNo: '',
+  addr: '',
+  addrDtl: '',
+  password: '',
+  confirmPassword: ''
 })
 // 인증 관련 함수
 // 로그인 모달로 전환. LoginModal 은 이 시점에 마운트되어 있지 않으므로
