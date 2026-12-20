@@ -151,3 +151,20 @@ yarn-error.log
 # End of https://www.toptal.com/developers/gitignore/api/intellij,java,vuejs
 /out/production/resources/
 /build/
+
+### 프로젝트 추가 (빌드 결과물 / 로컬 설정 / 비밀값) ###
+.gradle/
+/build/
+/out/
+/front/dist/
+.idea/dataSources.xml
+.idea/claudeCodeEditorTabs.xml
+.idea/copilot.data.migration.*.xml
+.env
+.env.*
+*.local
+/.idea/
+
+### 로컬 도구 / OS ###
+.claude/
+.DS_Store
