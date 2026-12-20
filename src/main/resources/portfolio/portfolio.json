@@ -1,0 +1,879 @@
+{
+  "_comment": "포트폴리오 원본 데이터. 이 파일만 고치면 홈/소개/프로젝트 화면이 바뀜. 공개 사이트이므로 생년, 주소, 연락처, 건강 정보 등 개인정보는 넣지 않음. 기술 이름은 skillCatalog 의 name 과 같게 적어야 기술 스택 집계에 잡힘.",
+  "profile": {
+    "name": "임훈묵",
+    "title": "백엔드 개발자 · PL/PM",
+    "headline": "공공·민간 프로젝트에서 설계부터 배포·운영까지 해 온 백엔드 개발자",
+    "summary": [
+      "Spring/Spring Boot 기반으로 공공기관과 민간 서비스를 구축하고, 데이터 모델링·성능 개선·서버 환경과 배포 시스템 구축까지 직접 수행해 왔습니다.",
+      "신규 서비스 다수에서 PL로 초기 구조 설계와 개발 인력 업무 분배를 맡았고, 최근에는 공공 정보화사업 RFP 분석·제안서 작성·제안 발표까지 경험을 넓히고 있습니다.",
+      "기능 구현뿐 아니라 운영 안정성과 유지보수성을 기준으로 기술을 고르고 설계합니다."
+    ],
+    "currentPosition": "㈜로다아이티 개발팀 차장/팀장",
+    "githubUrl": "https://github.com/limhunmuk",
+    "contactEmail": "ihm2119@naver.com",
+    "resumeUrl": ""
+  },
+  "careers": [
+    {
+      "company": "㈜로다아이티",
+      "position": "개발팀 · 차장/팀장",
+      "start": "2025-08",
+      "end": null,
+      "summary": [
+        "시스템 분석·설계, 개발 및 유지보수",
+        "공공기관 정보화사업 RFP 분석 및 사업 제안서 작성, 제안 발표",
+        "시스템 구축 전략 및 운영·유지관리 방안 수립"
+      ]
+    },
+    {
+      "company": "㈜웹비즈크리에이티브",
+      "position": "개발팀 · 과장/그룹장",
+      "start": "2022-12",
+      "end": "2025-05",
+      "summary": [
+        "Spring Boot·JPA 기반 플랫폼 백엔드 개발, 신규 서비스 다수 PL",
+        "REST API 설계 및 성능 개선",
+        "서버 환경 및 배포 시스템 구축"
+      ]
+    },
+    {
+      "company": "뉴리버",
+      "position": "과장/팀장",
+      "start": "2022-04",
+      "end": "2022-09",
+      "summary": [
+        "웹 서비스 리뉴얼 개발(1인)",
+        "그룹웨어 유지보수"
+      ]
+    },
+    {
+      "company": "디클라우드",
+      "position": "개발팀 · 책임연구원",
+      "start": "2019-03",
+      "end": "2020-07",
+      "summary": [
+        "클럽 커뮤니티 플랫폼 BAAM 1인 개발 및 운영",
+        "Spring Boot + Cordova 하이브리드 앱, 스토어 배포",
+        "Jira·Confluence 도입, Jenkins 자동 배포 구축"
+      ]
+    },
+    {
+      "company": "㈜퍼스트마인드",
+      "position": "과장/팀장",
+      "start": "2018-08",
+      "end": "2019-02",
+      "summary": [
+        "성형 뷰티 플랫폼(BBEU) 개발",
+        "Redis 게시글 임시저장, Solr 검색 연동",
+        "ERC-20 기반 토큰 및 보상 배치 개발"
+      ]
+    },
+    {
+      "company": "㈜하늘연소프트",
+      "position": "과장/그룹장",
+      "start": "2015-01",
+      "end": "2018-02",
+      "summary": [
+        "워크넷(고용노동부) 리뉴얼 및 공공 서비스 개발",
+        "청년내일찾기 패키지 구축, 네이버·카카오 소셜 로그인 구축"
+      ]
+    },
+    {
+      "company": "유비즈정보기술㈜",
+      "position": "대리/팀원",
+      "start": "2011-09",
+      "end": "2014-10",
+      "summary": [
+        "한국타이어 MES/HMI 시스템 구축 (MES-HMI-PLC 소켓 통신)",
+        "Android 앱 및 사내 인트라넷 유지보수"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "hunmuk-vue-blog",
+      "name": "포트폴리오 블로그 (이 사이트)",
+      "company": "개인 프로젝트",
+      "start": "2025-08",
+      "end": null,
+      "role": "개발(1인)",
+      "type": "개인 프로젝트",
+      "featured": true,
+      "summary": "Spring Boot 3 + Vue 3로 설계부터 구현까지 직접 만든 포트폴리오 겸 블로그",
+      "tasks": [
+        "JWT Access/Refresh 인증, 역할 기반 권한, 작성자 이메일 마스킹",
+        "QueryDSL 동적 검색·페이징, 댓글/대댓글, 좋아요(중복 방지), 소프트 삭제",
+        "비밀번호 찾기(1회용 토큰, 가입 여부 비노출), 외부 날씨 API 서버 캐시",
+        "프로젝트 이력에서 기술별 사용 기간을 계산하는 포트폴리오 API + 단위 테스트"
+      ],
+      "stack": [
+        "Java",
+        "Spring Boot",
+        "JPA",
+        "QueryDSL",
+        "MySQL",
+        "Vue.js",
+        "TypeScript",
+        "Git",
+        "Gradle"
+      ],
+      "achievements": [],
+      "link": "https://github.com/limhunmuk/hunmuk-vue-blog"
+    },
+    {
+      "id": "extras-matching",
+      "name": "보조출연자 매칭 플랫폼",
+      "company": "㈜로다아이티",
+      "start": "2025-08",
+      "end": null,
+      "role": "PM",
+      "type": "구축",
+      "featured": true,
+      "summary": "출연공고·지원·계약·출근·정산으로 이어지는 보조출연자 매칭 업무를 시스템화",
+      "tasks": [
+        "서비스 프로세스 및 사용자 요구사항 분석, 기능 정의 및 산출물 작성",
+        "데이터베이스 모델링 및 설계",
+        "개발 환경 및 초기 프로젝트 환경 구축",
+        "일정·진행 관리, 산출물 검토 및 품질 관리"
+      ],
+      "stack": [],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "yeongdong-data",
+      "name": "영동군 스마트 데이터 플랫폼 / 안양시 데이터 납품·유지보수",
+      "company": "㈜로다아이티",
+      "start": "2026-04",
+      "end": "2026-09",
+      "role": "운영",
+      "type": "운영·유지보수",
+      "featured": false,
+      "summary": "민간·공공 데이터 주기별 납품과 데이터 플랫폼 운영·유지보수",
+      "tasks": [
+        "민간·공공데이터 현행화 및 주기별 납품, 반영 결과 확인",
+        "NiFi, API 솔루션, 주소 정제 솔루션 등 데이터 연계 서비스 운영 점검",
+        "Apache·DB 등 플랫폼 서비스 동작 및 저장공간 점검"
+      ],
+      "stack": [
+        "Hadoop",
+        "NiFi",
+        "Apache",
+        "Tomcat"
+      ],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "tashu",
+      "name": "타슈 모니터링 및 관리시스템 구축",
+      "company": "㈜로다아이티",
+      "start": "2026-04",
+      "end": "2026-07",
+      "role": "개발",
+      "type": "구축",
+      "featured": false,
+      "summary": "대전 공영자전거(타슈) 모니터링·관리 기능 구축",
+      "tasks": [
+        "Nexacro 기반 화면 및 기능 개발",
+        "Spring/MyBatis 기반 서비스 기능 개발",
+        "통합테스트 및 결함 조치로 오픈 전 서비스 안정화"
+      ],
+      "stack": [
+        "Java",
+        "Spring",
+        "eGovFrame",
+        "MyBatis",
+        "MariaDB",
+        "Nexacro",
+        "Apache",
+        "Tomcat",
+        "SVN",
+        "Maven"
+      ],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "proposal-gukhak",
+      "name": "국학자료 대국민 정보시스템 유지관리 (제안 발표)",
+      "company": "㈜로다아이티",
+      "start": "2026-03",
+      "end": "2026-03",
+      "role": "PM",
+      "type": "제안",
+      "featured": false,
+      "summary": "유지관리 사업 RFP 분석, 수행 방안·제안서 작성 및 제안 발표",
+      "tasks": [
+        "RFP 분석으로 요구사항과 수행 범위 도출",
+        "운영·유지관리 수행 방안 및 제안서 작성",
+        "제안 PM으로 사업 수행 전략 정리, 제안 발표 및 질의응답"
+      ],
+      "stack": [],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "proposal-export",
+      "name": "온라인수출플랫폼 클라우드 전환 및 재구축 (제안)",
+      "company": "㈜로다아이티",
+      "start": "2026-01",
+      "end": "2026-02",
+      "role": "제안지원",
+      "type": "제안",
+      "featured": false,
+      "summary": "고비즈코리아 국·영문 포털과 통합정보시스템의 클라우드 전환·재구축 방안 작성",
+      "tasks": [
+        "기능 요구사항 분석 및 재구축 범위 도출",
+        "요구사항별 구현 방향 정리, 시스템 구축 방안 수립"
+      ],
+      "stack": [],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "proposal-cheongju",
+      "name": "청주시 데이터허브플랫폼 유지관리 (제안)",
+      "company": "㈜로다아이티",
+      "start": "2026-01",
+      "end": "2026-01",
+      "role": "제안지원",
+      "type": "제안",
+      "featured": false,
+      "summary": "데이터허브 유지관리 및 대시민 서비스 구축 방안 작성",
+      "tasks": [
+        "데이터허브와 대시민 서비스 간 데이터 연계 방안 작성",
+        "신규 분석과제 발굴 및 데이터 시각화 방안 수립"
+      ],
+      "stack": [],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "spill",
+      "name": "스필",
+      "company": "㈜웹비즈크리에이티브",
+      "start": "2025-03",
+      "end": "2025-04",
+      "role": "기술지원",
+      "type": "구축",
+      "featured": false,
+      "summary": "견적 서비스 파트 기능 개발 및 개발 지원",
+      "tasks": [
+        "견적 파트 서비스 기능 개발",
+        "프론트엔드-백엔드 REST API 연계 개발"
+      ],
+      "stack": [
+        "Java",
+        "Spring",
+        "JPA",
+        "QueryDSL",
+        "MariaDB",
+        "Vue.js",
+        "Nuxt",
+        "Nginx",
+        "Git",
+        "Gradle"
+      ],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "survey",
+      "name": "서베이 플랫폼",
+      "company": "㈜웹비즈크리에이티브",
+      "start": "2024-12",
+      "end": "2025-04",
+      "role": "PL",
+      "type": "구축",
+      "featured": true,
+      "summary": "설문 서비스 백엔드 및 서버 환경 구축",
+      "tasks": [
+        "설문 데이터 처리를 위한 REST API 구조 설계 및 백엔드 개발",
+        "서비스 구축·운영을 위한 서버 환경 구축",
+        "개발 3명 업무 분배 및 담당 기능 개발 병행"
+      ],
+      "stack": [
+        "Java",
+        "Spring Boot",
+        "JPA",
+        "QueryDSL",
+        "MariaDB",
+        "Thymeleaf",
+        "Nginx",
+        "Git",
+        "Gradle"
+      ],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "steellink",
+      "name": "스틸링크",
+      "company": "㈜웹비즈크리에이티브",
+      "start": "2024-05",
+      "end": "2024-11",
+      "role": "PL",
+      "type": "구축",
+      "featured": true,
+      "summary": "신규 서비스를 DB 설계부터 배포 시스템까지 구축 (Spring Boot 3 · JDK 21)",
+      "tasks": [
+        "업무 데이터 구조 분석, DB 모델링 및 설계",
+        "Spring Boot 3/JPA 기반 초기 프로젝트 구조 설계 및 개발환경 구축",
+        "서버 환경과 배포 시스템 구축",
+        "개발 4명 업무 분배 및 담당 기능 개발 병행"
+      ],
+      "stack": [
+        "Java",
+        "Spring Boot",
+        "JPA",
+        "QueryDSL",
+        "MariaDB",
+        "Thymeleaf",
+        "Nginx",
+        "Git",
+        "Gradle"
+      ],
+      "achievements": [],
+      "link": "https://www.steellink.kr/"
+    },
+    {
+      "id": "kiip",
+      "name": "이민재단 접수 시스템 재구축",
+      "company": "㈜웹비즈크리에이티브",
+      "start": "2023-12",
+      "end": "2024-04",
+      "role": "PL",
+      "type": "재구축",
+      "featured": true,
+      "summary": "접수 집중 상황을 견디도록 부하테스트와 DB 튜닝을 거쳐 접수 시스템 재구축",
+      "tasks": [
+        "기존 시스템 분석 및 변경 영향도 검토",
+        "JMeter·BlazeMeter 부하테스트로 처리 성능과 임계치 검증",
+        "테스트 결과 기반 DB 처리 성능 점검 및 튜닝",
+        "운영 상태·성능 모니터링, 개발 3명 업무 분배"
+      ],
+      "stack": [
+        "Java",
+        "eGovFrame",
+        "JPA",
+        "QueryDSL",
+        "MySQL",
+        "Thymeleaf",
+        "Apache",
+        "Git",
+        "Gradle",
+        "JMeter",
+        "BlazeMeter"
+      ],
+      "achievements": [],
+      "link": "https://www.kiiptest.org/"
+    },
+    {
+      "id": "yanggu",
+      "name": "양구수목원 리뉴얼",
+      "company": "㈜웹비즈크리에이티브",
+      "start": "2023-09",
+      "end": "2023-12",
+      "role": "PL",
+      "type": "재구축",
+      "featured": false,
+      "summary": "기존 수목원 사이트 구조 분석 후 리뉴얼",
+      "tasks": [
+        "기존 서비스·시스템 구조 분석",
+        "변경 업무 데이터 모델링",
+        "서버 환경 구축, 개발 3명 업무 분배"
+      ],
+      "stack": [
+        "Java",
+        "Spring",
+        "eGovFrame",
+        "MyBatis",
+        "MySQL",
+        "JSP",
+        "Tiles",
+        "Tomcat"
+      ],
+      "achievements": [],
+      "link": "https://www.yg-eco.kr/"
+    },
+    {
+      "id": "puding",
+      "name": "푸딩",
+      "company": "㈜웹비즈크리에이티브",
+      "start": "2023-05",
+      "end": "2023-09",
+      "role": "PL",
+      "type": "구축",
+      "featured": true,
+      "summary": "신규 서비스를 DB 설계부터 배포 시스템까지 구축",
+      "tasks": [
+        "업무 데이터 구조 분석, DB 모델링 및 설계",
+        "Spring Boot/JPA 기반 초기 구조 및 개발환경 구축",
+        "서버 환경과 배포 시스템 구축, 개발 3명 업무 분배"
+      ],
+      "stack": [
+        "Java",
+        "Spring Boot",
+        "JPA",
+        "QueryDSL",
+        "MySQL",
+        "Thymeleaf",
+        "Nginx",
+        "Git",
+        "Gradle"
+      ],
+      "achievements": [],
+      "link": "https://www.puding.co.kr/"
+    },
+    {
+      "id": "billyeoyo",
+      "name": "빌려요",
+      "company": "㈜웹비즈크리에이티브",
+      "start": "2023-02",
+      "end": "2023-05",
+      "role": "PL",
+      "type": "구축",
+      "featured": false,
+      "summary": "신규 서비스 DB 설계 및 초기 구조·배포 시스템 구축",
+      "tasks": [
+        "DB 모델링 및 설계",
+        "Spring Boot 기반 초기 구조 및 개발환경 구축",
+        "서버 환경과 배포 시스템 구축"
+      ],
+      "stack": [
+        "Java",
+        "Spring Boot",
+        "MySQL",
+        "Thymeleaf",
+        "Apache",
+        "Git",
+        "Gradle"
+      ],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "ipfinance",
+      "name": "아이피파이낸스",
+      "company": "㈜웹비즈크리에이티브",
+      "start": "2022-12",
+      "end": "2023-02",
+      "role": "PL",
+      "type": "구축",
+      "featured": false,
+      "summary": "신규 서비스 기술 선정 및 사용자·관리자 기능 개발",
+      "tasks": [
+        "DB 모델링 및 설계",
+        "적용 기술 검토·테스트 및 선정",
+        "사용자·관리자 기능 개발"
+      ],
+      "stack": [
+        "Java",
+        "Spring Boot",
+        "MySQL",
+        "Thymeleaf",
+        "Apache",
+        "Git",
+        "Gradle"
+      ],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "gc-genome",
+      "name": "GC녹십자 지놈 사이트 리뉴얼",
+      "company": "뉴리버",
+      "start": "2022-04",
+      "end": "2022-08",
+      "role": "개발",
+      "type": "재구축",
+      "featured": false,
+      "summary": "기술 선정부터 사용자·관리자 기능까지 1인 개발로 리뉴얼",
+      "tasks": [
+        "리뉴얼 적용 기술 검토·테스트 및 선정",
+        "Spring Boot/MyBatis 기반 사용자·관리자 기능 1인 개발"
+      ],
+      "stack": [
+        "Java",
+        "Spring Boot",
+        "MyBatis",
+        "MySQL",
+        "JSP",
+        "Tiles",
+        "Nginx",
+        "Git",
+        "Gradle"
+      ],
+      "achievements": [],
+      "link": "http://www.gcbiopharma.com/kor/index.do"
+    },
+    {
+      "id": "baam",
+      "name": "클럽 커뮤니티 플랫폼 BAAM",
+      "company": "디클라우드",
+      "start": "2019-03",
+      "end": "2020-06",
+      "role": "개발(1인)",
+      "type": "구축·운영",
+      "featured": true,
+      "summary": "설계부터 앱 스토어 배포·운영까지 1인으로 수행한 커뮤니티 서비스",
+      "tasks": [
+        "DB 모델링 및 시스템 구조 설계, 기술 선정 및 서버 구성",
+        "사용자·관리자·배치 기능 전반 1인 개발",
+        "Cordova 하이브리드 앱 개발 및 Google Play·App Store 배포",
+        "Jenkins 배포 환경 구성, Jira·Confluence 도입",
+        "운영 모니터링, 유지보수 및 최적화"
+      ],
+      "stack": [
+        "Java",
+        "Spring Boot",
+        "MyBatis",
+        "JPA",
+        "MySQL",
+        "JSP",
+        "Tiles",
+        "Cordova",
+        "Apache",
+        "Git",
+        "Gradle",
+        "Jenkins",
+        "Jira"
+      ],
+      "achievements": [],
+      "link": "https://www.baam.kr"
+    },
+    {
+      "id": "bbeu",
+      "name": "뷰티 성형 플랫폼 BBEU",
+      "company": "㈜퍼스트마인드",
+      "start": "2018-05",
+      "end": "2019-02",
+      "role": "팀원",
+      "type": "구축",
+      "featured": true,
+      "summary": "Redis 임시저장, Solr 검색, ERC-20 토큰 보상까지 붙인 뷰티 플랫폼",
+      "tasks": [
+        "DB 모델링 및 설계, 적용 기술 검토",
+        "Spring/MyBatis 기반 사용자·관리자 페이지 개발",
+        "Redis 기반 게시글 임시저장 기능 개발",
+        "사용자 보상 배치 및 ERC-20 토큰 개발",
+        "Slow Query 분석 및 개선"
+      ],
+      "stack": [
+        "Java",
+        "Spring",
+        "MyBatis",
+        "MySQL",
+        "Redis",
+        "Solr",
+        "Solidity",
+        "JSP",
+        "Tiles",
+        "Apache",
+        "Tomcat",
+        "SVN",
+        "Maven",
+        "Jenkins"
+      ],
+      "achievements": [],
+      "link": "https://play.google.com/store/apps/details?id=net.bbeu.app&hl=ko"
+    },
+    {
+      "id": "worknet",
+      "name": "워크넷 운영지원 사업",
+      "company": "㈜하늘연소프트",
+      "start": "2016-04",
+      "end": "2018-02",
+      "role": "선임 개발",
+      "type": "운영·고도화",
+      "featured": true,
+      "summary": "고용노동부 워크넷 페이지별 리뉴얼과 네이버·카카오 간편로그인 구축",
+      "tasks": [
+        "청년·쌍방커뮤니티·공채특별관·면접후기 등 페이지 리뉴얼 및 기능 개선",
+        "네이버·카카오 소셜 간편로그인 구축",
+        "공공 고용정보시스템 운영 및 유지보수"
+      ],
+      "stack": [
+        "Java",
+        "Spring",
+        "iBATIS",
+        "Oracle",
+        "JSP",
+        "Tiles",
+        "WebLogic",
+        "Maven",
+        "Jira"
+      ],
+      "achievements": [],
+      "link": "https://www.work24.go.kr/cm/main.do"
+    },
+    {
+      "id": "youth-package",
+      "name": "청년 내일 찾기 패키지 서비스 구축",
+      "company": "㈜하늘연소프트",
+      "start": "2015-12",
+      "end": "2016-04",
+      "role": "선임 개발",
+      "type": "구축",
+      "featured": false,
+      "summary": "청년 취업지원 서비스 내·외부망 기능과 참여자 통계 개발",
+      "tasks": [
+        "내·외부망 서비스 기능 개발",
+        "참여자 통계 리포트 개발",
+        "후임 개발자 업무 분배 및 지도"
+      ],
+      "stack": [
+        "Java",
+        "Spring",
+        "iBATIS",
+        "Oracle",
+        "JSP",
+        "Tiles",
+        "WebLogic",
+        "Maven",
+        "Jira"
+      ],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "employment-insurance",
+      "name": "고용정보시스템 지침 개정 반영 개선사업",
+      "company": "㈜하늘연소프트",
+      "start": "2015-02",
+      "end": "2015-12",
+      "role": "팀원",
+      "type": "고도화",
+      "featured": false,
+      "summary": "고용안전정보망 지침 재·개정에 따른 업무 프로세스와 지원금 서비스 개발",
+      "tasks": [
+        "신규 사업유형 내부 업무 프로세스 개발",
+        "사업유형별 지원금 부여 서비스 개발",
+        "참여자 통계 리포트 개발"
+      ],
+      "stack": [
+        "Java",
+        "Spring",
+        "iBATIS",
+        "Oracle",
+        "JSP",
+        "Tiles",
+        "WebLogic",
+        "Maven"
+      ],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "hankook-hmi-2",
+      "name": "한국타이어 압출/성형 HMI 재구축",
+      "company": "유비즈정보기술㈜",
+      "start": "2013-06",
+      "end": "2014-09",
+      "role": "개발(1인)",
+      "type": "재구축",
+      "featured": false,
+      "summary": "생산설비 실시간 데이터 연계(MES-HMI-PLC) 1인 개발",
+      "tasks": [
+        "MES-HMI-PLC 소켓 통신 모듈 개발",
+        "바코드 프린터·스캐너 통신 모듈 개발",
+        "조인트 분산 원주율 프로그램 개선"
+      ],
+      "stack": [
+        "Visual Basic",
+        "Oracle",
+        "Socket"
+      ],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "classic-keeper",
+      "name": "클래식 키퍼 (사내 앱)",
+      "company": "유비즈정보기술㈜",
+      "start": "2013-03",
+      "end": "2013-05",
+      "role": "팀원",
+      "type": "구축",
+      "featured": false,
+      "summary": "Android 관리자 앱과 잠금 상태 모니터링 기능 개발",
+      "tasks": [
+        "Android 관리자용 앱 개발",
+        "학생용 앱 잠금 상태 모니터링",
+        "공지사항·알림 기능 개발"
+      ],
+      "stack": [
+        "Java",
+        "Android",
+        "SQLite",
+        "SVN"
+      ],
+      "achievements": [],
+      "link": ""
+    },
+    {
+      "id": "hankook-hmi-1",
+      "name": "한국타이어 압출/정련 HMI·RFID 구축",
+      "company": "유비즈정보기술㈜",
+      "start": "2011-09",
+      "end": "2013-03",
+      "role": "팀원",
+      "type": "구축",
+      "featured": false,
+      "summary": "생산설비 실시간 모니터링과 RFID·바코드 연계 구축",
+      "tasks": [
+        "MES-HMI-PLC 소켓 통신 모듈 개발",
+        "PLC 실시간 데이터·생산실적 모니터링 개발",
+        "RFID·바코드 장비 통신 모듈 개발"
+      ],
+      "stack": [
+        "Visual Basic",
+        "Oracle",
+        "Socket"
+      ],
+      "achievements": [],
+      "link": ""
+    }
+  ],
+  "skillCatalog": [
+    {
+      "category": "Backend",
+      "name": "Java"
+    },
+    {
+      "category": "Framework",
+      "name": "Spring Boot"
+    },
+    {
+      "category": "Framework",
+      "name": "Spring"
+    },
+    {
+      "category": "Framework",
+      "name": "eGovFrame"
+    },
+    {
+      "category": "Backend",
+      "name": "JPA"
+    },
+    {
+      "category": "Backend",
+      "name": "QueryDSL"
+    },
+    {
+      "category": "Backend",
+      "name": "MyBatis"
+    },
+    {
+      "category": "Backend",
+      "name": "iBATIS"
+    },
+    {
+      "category": "Database",
+      "name": "MySQL"
+    },
+    {
+      "category": "Database",
+      "name": "MariaDB"
+    },
+    {
+      "category": "Database",
+      "name": "Oracle"
+    },
+    {
+      "category": "Database",
+      "name": "Redis"
+    },
+    {
+      "category": "Database",
+      "name": "Solr"
+    },
+    {
+      "category": "Frontend",
+      "name": "TypeScript"
+    },
+    {
+      "category": "Frontend",
+      "name": "Vue.js"
+    },
+    {
+      "category": "Frontend",
+      "name": "Thymeleaf"
+    },
+    {
+      "category": "Frontend",
+      "name": "JSP"
+    },
+    {
+      "category": "Frontend",
+      "name": "Nexacro"
+    },
+    {
+      "category": "Framework",
+      "name": "Cordova"
+    },
+    {
+      "category": "Infra / DevOps",
+      "name": "Nginx"
+    },
+    {
+      "category": "Infra / DevOps",
+      "name": "Apache"
+    },
+    {
+      "category": "Infra / DevOps",
+      "name": "Tomcat"
+    },
+    {
+      "category": "Infra / DevOps",
+      "name": "WebLogic"
+    },
+    {
+      "category": "Infra / DevOps",
+      "name": "Jenkins"
+    },
+    {
+      "category": "Infra / DevOps",
+      "name": "Git"
+    },
+    {
+      "category": "Infra / DevOps",
+      "name": "Gradle"
+    },
+    {
+      "category": "Infra / DevOps",
+      "name": "Maven"
+    },
+    {
+      "category": "Data",
+      "name": "Hadoop"
+    },
+    {
+      "category": "Data",
+      "name": "NiFi"
+    },
+    {
+      "category": "Quality",
+      "name": "JMeter"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "SQL개발자(SQLD)",
+      "issuer": "한국데이터베이스진흥원",
+      "date": "2017-01"
+    },
+    {
+      "name": "정보처리기사",
+      "issuer": "한국산업인력공단",
+      "date": "2014-08"
+    },
+    {
+      "name": "정보처리산업기사",
+      "issuer": "한국산업인력공단",
+      "date": "2011-11"
+    }
+  ]
+}
